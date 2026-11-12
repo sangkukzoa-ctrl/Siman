@@ -49,7 +49,7 @@ const nodeSelectors={
  deepseek:'[class*="ds-virtual-list-visible-items"] > *, [data-message-id], [data-message-author-role], .ds-markdown, [class*="UserMessage"]',
  grok:'[data-message-id], [data-testid*="message"], [data-role], [data-message-author-role]'
 };
-function currentId(){try{let u=new URL(location.href);if(provider==='chatgpt')return (u.pathname.match(/\/c\/([\w-]+)/)||[])[1]||'';if(provider==='claude')return (u.pathname.match(/\/chat\/([\w-]+)/)||[])[1]||'';if(provider==='chatllm'){for(const k of ['deploymentConversationId','conversationId','chatSessionId']){const id=u.searchParams.get(k);if(id)return id}}if(provider==='gemini')return(u.pathname.match(/\/app\/([\w-]+)/)||[])[1]||'';if(provider==='deepseek')return(u.pathname.match(/^\/a\/[^/]+\/s\/([\w-]+)(?:\/|$)/)||[])[1]||'';return u.pathname.split('/').filter(Boolean).pop()||''}catch{return ''}}
+function currentId(){try{let u=new URL(location.href);if(provider==='chatgpt')return (u.pathname.match(/\/c\/([\w-]+)/)||[])[1]||'';if(provider==='claude')return (u.pathname.match(/\/chat\/([\w-]+)/)||[])[1]||'';if(provider==='chatllm'){for(const k of ['deploymentConversationId','conversationId','chatSessionId']){const id=u.searchParams.get(k);if(id)return id}}if(provider==='gemini')return(u.pathname.match(/\/app\/([\w-]+)/)||[])[1]||'';if(provider==='deepseek')return(u.pathname.match(/^\/a\/[^/]+\/s\/([\w-]+)(?:\/|$)/)||[])[1]||'';if(provider==='grok'){const c=(u.pathname.match(/\/c\/([a-f0-9-]{36})(?:\/|$)/i)||[])[1];if(c)return c;return /^\/project\/[a-f0-9-]{36}(?:\/|$)/i.test(u.pathname)?u.searchParams.get('chat')||'':''}return u.pathname.split('/').filter(Boolean).pop()||''}catch{return ''}}
 // DeepSeek uses /a/chat/s/<session-id> and renders only the viewport's mounted messages.
 // Cache visited rows across scrolls so a subsequent viewport does not replace the archive.
 function deepSeekRows(){
@@ -82,7 +82,7 @@ function combineDeepSeek(previous,visible){
  return result.map((m,index)=>({...m,index}));
 }
 let lastSig='',captureBusy=false;
-let visitHealth={ok:true,provider,version:'1.5.10',stage:'초기화',count:0,at:0};
+let visitHealth={ok:true,provider,version:'1.5.11',stage:'초기화',count:0,at:0};
 const visitLogged=new Set(),skipLogged=new Set();
 async function noteSkip(stage){
  visitHealth={...visitHealth,stage,at:Date.now()};
@@ -133,7 +133,7 @@ async function captureOnce(){
  await SimanStore.save(SimanCore.record(provider,id,title,msgs,{url:location.href,complete:false,source:'visited-dom'}));
  // Commit the signature ONLY after a successful storage write; failed writes must retry.
  lastSig=sig;
- visitHealth={ok:true,provider,version:'1.5.10',stage:'저장 성공',count:msgs.length,at:Date.now()};
+ visitHealth={ok:true,provider,version:'1.5.11',stage:'저장 성공',count:msgs.length,at:Date.now()};
  if(['gemini','deepseek','grok'].includes(provider)&&!visitLogged.has(id)){
   visitLogged.add(id);
   await SimanStore.appendDebug({provider,level:'INFO',stage:'VISIT_CAPTURE',message:'방문 대화 원문을 저장했습니다. 화면 메시지 '+msgs.length+'건'});
