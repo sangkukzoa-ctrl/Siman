@@ -9,15 +9,19 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+using System.Net;
+using System.Net.Sockets;
 using System.Windows.Forms;
+using System.Windows.Automation;
 using Microsoft.Win32;
 
 namespace SimanSetup
 {
     internal static class Program
     {
-        public const string AppVersion = "1.5.7";
-        public const string InstallerRevision = "4";
+        public const string AppVersion = "1.5.8";
+        public const string InstallerRevision = "6";
         public static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "2bornot", "Siman");
         public static readonly string Target = Path.Combine(Root, "app");
         public static readonly string LogPath = Path.Combine(Root, "setup.log");
@@ -30,7 +34,14 @@ namespace SimanSetup
                 try
                 {
                     if (args[0] == "--verify") { VerifyPayload(); return 0; }
-                    if (args[0] == "--install" || args[0] == "--update") { InstallCore(); return 0; }
+                    if (args[0] == "--install") { InstallCore(); return 0; }
+                    if (args[0] == "--update") {
+                        InstallCore();
+                        BrowserUpdateResult applied = ApplyBrowserUpdates();
+                        return applied.Failed == 0 ? 0 : 5;
+                    }
+                    if (args[0] == "--apply-browser") { return ApplyBrowserUpdates().Failed == 0 ? 0 : 5; }
+                    if (args[0] == "--scan-browser") { return DiscoverBrowserExtensions().Count > 0 ? 0 : 6; }
                     if (args[0] == "--show-path") { return Directory.Exists(Target) ? 0 : 3; }
                 }
                 catch (Exception e) { Log("CLI ERROR: " + e.ToString()); return 2; }
@@ -252,6 +263,237 @@ namespace SimanSetup
             }
         }
 
+        internal sealed class ExtensionProfile
+        {
+            internal string Browser;
+            internal string ProfileName;
+            internal string UserDataDir;
+            internal string Id;
+        }
+
+        internal sealed class BrowserUpdateResult
+        {
+            internal int Found;
+            internal int Launched;
+            internal int Confirmed;
+            internal int DraftTabs;
+            internal int RefreshedTabs;
+            internal int Failed;
+            internal string Details = "";
+        }
+
+        private static Dictionary<string, object> Obj(object value)
+        {
+            return value as Dictionary<string, object>;
+        }
+
+        private static object At(Dictionary<string, object> node, string key)
+        {
+            object found;
+            return node != null && node.TryGetValue(key, out found) ? found : null;
+        }
+
+        // Chrome stores each unpacked extension's original source directory and
+        // stable extension ID in its read-only Preferences snapshot. We inspect only
+        // known Chrome/Edge profiles and match the EXACT Siman installation path.
+        // Never edit Preferences, Secure Preferences, Extension State or the archive.
+        internal static List<ExtensionProfile> DiscoverBrowserExtensions()
+        {
+            var found = new List<ExtensionProfile>();
+            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string[] binaries = { "chrome", "msedge" };
+            string[] dataDirs = {
+                Path.Combine(local, @"Google\Chrome\User Data"),
+                Path.Combine(local, @"Microsoft\Edge\User Data")
+            };
+            string expected = Path.GetFullPath(Target).TrimEnd(Path.DirectorySeparatorChar);
+            for (int b = 0; b < binaries.Length; b++)
+            {
+                if (!Directory.Exists(dataDirs[b])) continue;
+                string[] dirs;
+                try { dirs = Directory.GetDirectories(dataDirs[b]); }
+                catch { continue; }
+                foreach (string dir in dirs)
+                {
+                    string name = Path.GetFileName(dir);
+                    if (name != "Default" && !Regex.IsMatch(name, @"^Profile [0-9]+$")) continue;
+                    var seenIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    // Modern Chrome/Edge place unpacked extensions in Secure Preferences.
+                    // Older browser builds used Preferences; inspect both files read-only.
+                    foreach (string prefName in new[] { "Secure Preferences", "Preferences" })
+                    {
+                    string prefs = Path.Combine(dir, prefName);
+                    if (!File.Exists(prefs)) continue;
+                    try
+                    {
+                        string json = "";
+                        for (int attempt = 0; attempt < 3; attempt++)
+                        {
+                            try { json = File.ReadAllText(prefs, Encoding.UTF8); break; }
+                            catch (IOException) { Thread.Sleep(100); }
+                        }
+                        if (json.Length < 10 || json.Length > 64 * 1024 * 1024) continue;
+                        var parser = new JavaScriptSerializer {
+                            MaxJsonLength = 64 * 1024 * 1024, RecursionLimit = 220
+                        };
+                        var root = Obj(parser.DeserializeObject(json));
+                        var extensions = Obj(At(root, "extensions"));
+                        var settings = Obj(At(extensions, "settings"));
+                        if (settings == null) continue;
+                        foreach (var item in settings)
+                        {
+                            if (!Regex.IsMatch(item.Key, "^[a-p]{32}$")) continue;
+                            var ext = Obj(item.Value);
+                            string raw = At(ext, "path") as string;
+                            if (String.IsNullOrWhiteSpace(raw)) continue;
+                            string path = Path.GetFullPath(
+                                Path.IsPathRooted(raw) ? raw : Path.Combine(dir, raw))
+                                .TrimEnd(Path.DirectorySeparatorChar);
+                            if (!String.Equals(path, expected, StringComparison.OrdinalIgnoreCase)) continue;
+                            if (!seenIds.Add(item.Key)) continue;
+                            found.Add(new ExtensionProfile {
+                                Browser = binaries[b], ProfileName = name, UserDataDir = dataDirs[b], Id = item.Key
+                            });
+                            Log("BROWSER FOUND: " + binaries[b] + "/" + name +
+                                " extension ID ending " + item.Key.Substring(28));
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        Log("BROWSER READ NOTE: " + binaries[b] + "/" + name + "/" + prefName + " " + e.GetType().Name);
+                    }
+                    }
+                }
+            }
+            return found;
+        }
+
+        private static string QueryValue(string request, string name)
+        {
+            Match match = Regex.Match(request, "(?:[?&])" + Regex.Escape(name) + "=([^&\\s]+)");
+            return match.Success ? Uri.UnescapeDataString(match.Groups[1].Value) : "";
+        }
+
+        // A single-use 128-bit token is sent to the extension-owned page and returned
+        // by the updated extension background worker to this loopback-only listener.
+        // This proves the new extension context ran, not just that a browser tab opened.
+        public static BrowserUpdateResult ApplyBrowserUpdates()
+        {
+            var result = new BrowserUpdateResult();
+            List<ExtensionProfile> installed = DiscoverBrowserExtensions();
+            result.Found = installed.Count;
+            if (installed.Count == 0)
+            {
+                result.Details = "브라우저에 등록된 심안을 아직 찾지 못했습니다.";
+                return result;
+            }
+            var pending = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            TcpListener listener = null;
+            try
+            {
+                listener = new TcpListener(IPAddress.Loopback, 0);
+                listener.Start();
+                int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+                foreach (ExtensionProfile profile in installed)
+                {
+                    string exe = FindBrowser(profile.Browser);
+                    if (String.IsNullOrEmpty(exe))
+                    {
+                        result.Failed++;
+                        Log("BROWSER REFRESH: executable missing: " + profile.Browser);
+                        continue;
+                    }
+                    string token = Guid.NewGuid().ToString("N");
+                    // Use a brand new resource name, NOT search.html: Chrome caches
+                    // scripts already loaded by the previous extension version.
+                    string url = "chrome-extension://" + profile.Id +
+                        "/siman-update-158.html?siman_auto_apply=1&version=" + AppVersion +
+                        "&port=" + port + "&token=" + token;
+                    // No user interaction, forced browser restarts, debug ports, key
+                    // shortcuts, profile writes or extension re-registration.
+                    string args = "--user-data-dir=\"" + profile.UserDataDir +
+                        "\" --profile-directory=\"" + profile.ProfileName +
+                        "\" --new-window \"" + url + "\"";
+                    try
+                    {
+                        pending[token] = profile.Browser + "/" + profile.ProfileName;
+                        Log("BROWSER LAUNCH: " + profile.Browser + "/" + profile.ProfileName +
+                            " exe=" + exe + " extension ending=" + profile.Id.Substring(28));
+                        Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = true });
+                        // The old extension can be blocked after replacing its on-disk
+                        // manifest. A new extension:// page cannot fix a disabled old
+                        // runtime. Ask Chrome's own extensions manager to reload the
+                        // existing unpacked ID before delivering the update receipt.
+                        // This is a user-interface action; never edit Chrome profiles.
+                        bool managerReload = ReloadExtensionFromManager(profile.Browser, profile.Id);
+                        Log("BROWSER UPDATE: original extension manager reload " +
+                            (managerReload ? "invoked" : "unavailable"));
+                        bool addressSent = NavigateExistingBrowser(profile.Browser, url);
+                        Log("BROWSER UPDATE: extension bootstrap address dispatch " +
+                            (addressSent ? "sent" : "not available"));
+                        result.Launched++;
+                    }
+                    catch (Exception e)
+                    {
+                        pending.Remove(token);
+                        result.Failed++;
+                        Log("BROWSER LAUNCH ERROR: " + profile.Browser + "/" + profile.ProfileName + " " + e.Message);
+                    }
+                }
+                var watch = Stopwatch.StartNew();
+                while (pending.Count > 0 && watch.ElapsedMilliseconds < 14000)
+                {
+                    if (!listener.Pending()) { Thread.Sleep(80); continue; }
+                    using (TcpClient client = listener.AcceptTcpClient())
+                    {
+                        client.ReceiveTimeout = 1200;
+                        client.SendTimeout = 1200;
+                        string first = "";
+                        try
+                        {
+                            using (StreamReader input = new StreamReader(client.GetStream(), Encoding.ASCII, false, 1024, true))
+                                first = input.ReadLine() ?? "";
+                            string token = QueryValue(first, "token");
+                            string version = QueryValue(first, "v");
+                            if (first.StartsWith("GET /complete?", StringComparison.Ordinal) &&
+                                version == AppVersion && pending.ContainsKey(token))
+                            {
+                                result.Confirmed++;
+                                int refreshed; int drafts;
+                                if (Int32.TryParse(QueryValue(first, "refreshed"), out refreshed))
+                                    result.RefreshedTabs += refreshed;
+                                if (Int32.TryParse(QueryValue(first, "drafts"), out drafts))
+                                    result.DraftTabs += drafts;
+                                Log("BROWSER RELOADED: " + pending[token] +
+                                    " / app " + version + " / tabs " + QueryValue(first, "refreshed") +
+                                    " / preserved drafts " + QueryValue(first, "drafts"));
+                                pending.Remove(token);
+                            }
+                            byte[] bytes = Encoding.UTF8.GetBytes("<!doctype html><meta charset=utf-8><title>Siman updated</title>OK");
+                            byte[] header = Encoding.ASCII.GetBytes(
+                                "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n" +
+                                "Content-Length: " + bytes.Length + "\r\nConnection: close\r\n\r\n");
+                            client.GetStream().Write(header, 0, header.Length);
+                            client.GetStream().Write(bytes, 0, bytes.Length);
+                        }
+                        catch (Exception e) { Log("BROWSER ACK NOTE: " + e.GetType().Name); }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log("BROWSER AUTO RELOAD ERROR: " + e.ToString());
+                result.Failed++;
+            }
+            finally { if (listener != null) listener.Stop(); }
+            result.Failed += pending.Count;
+            result.Details = result.Confirmed + "/" + result.Found +
+                "개 브라우저 프로필 새 코드 적용 확인 · AI 탭 자동 갱신 " +
+                result.RefreshedTabs + "개 · 작성 중인 입력 보호 " + result.DraftTabs + "개";
+            Log("BROWSER AUTO RELOAD: " + result.Details + " · failed " + result.Failed);
+            return result;
+        }
+
         // Opening a chrome:// page as an external process argument can be ignored by a running
         // Chrome profile. Open a real browser window and explicitly navigate its address bar,
         // but ONLY after confirming that the foreground window belongs to that browser.
@@ -271,6 +513,218 @@ namespace SimanSetup
                     StringComparison.OrdinalIgnoreCase);
             }
             catch { return false; }
+        }
+
+        // Only the browser's own unpacked-extension Reload operation rereads
+        // manifest.json. It preserves the extension ID and chrome.storage.local.
+        private static bool IsExtensionReloadButton(AutomationElement button, double top)
+        {
+            try
+            {
+                if (!button.Current.IsEnabled || button.Current.BoundingRectangle.Top < top + 135)
+                    return false; // NEVER click the browser toolbar reload.
+                string name = (button.Current.Name ?? "").Trim().ToLowerInvariant();
+                return name == "reload" || name.StartsWith("reload (") ||
+                    name == "reload extension" || name == "다시 로드" ||
+                    name == "새로고침" || name == "확장 프로그램 새로고침";
+            }
+            catch { return false; }
+        }
+
+        private static bool InvokePageReload(AutomationElement root, double top)
+        {
+            AutomationElementCollection buttons = root.FindAll(
+                TreeScope.Descendants,
+                new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button));
+            var candidates = new List<AutomationElement>();
+            for (int i = 0; i < buttons.Count; i++)
+                if (IsExtensionReloadButton(buttons[i], top)) candidates.Add(buttons[i]);
+            // A unique button inside an ID-specific view/card is required.
+            if (candidates.Count != 1) return false;
+            object raw;
+            if (!candidates[0].TryGetCurrentPattern(InvokePattern.Pattern, out raw)) return false;
+            ((InvokePattern)raw).Invoke();
+            return true;
+        }
+
+        private static bool ReloadExtensionFromManager(string browser, string extensionId)
+        {
+            string scheme = browser == "msedge" ? "edge" : "chrome";
+            if (!Regex.IsMatch(extensionId, "^[a-p]{32}$")) return false;
+
+            // First try the exact-ID detail route, never a generic extension action.
+            if (NavigateExistingBrowser(browser, scheme + "://extensions/?id=" + extensionId))
+            {
+                for (int attempt = 0; attempt < 12; attempt++)
+                {
+                    Thread.Sleep(250);
+                    if (!IsBrowserForeground(browser)) return false;
+                    try
+                    {
+                        AutomationElement window = AutomationElement.FromHandle(GetForegroundWindow());
+                        if (InvokePageReload(window, window.Current.BoundingRectangle.Top))
+                        {
+                            Log("BROWSER MANAGER: exact-ID detail Reload invoked for " +
+                                browser + " ID ending " + extensionId.Substring(28));
+                            Thread.Sleep(450);
+                            return true;
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        if (attempt == 11) Log("BROWSER MANAGER: detail view " + e.GetType().Name);
+                    }
+                }
+            }
+
+            // Chrome's developer Reload control normally lives on the list CARD
+            // (#dev-reload-button), not the details view. Identify the specific
+            // extension by its visible full ID before searching parent card nodes.
+            if (!NavigateExistingBrowser(browser, scheme + "://extensions/"))
+                return false;
+            for (int attempt = 0; attempt < 18; attempt++)
+            {
+                Thread.Sleep(260);
+                if (!IsBrowserForeground(browser)) return false;
+                try
+                {
+                    AutomationElement window = AutomationElement.FromHandle(GetForegroundWindow());
+                    double top = window.Current.BoundingRectangle.Top;
+                    AutomationElementCollection elements = window.FindAll(
+                        TreeScope.Descendants, Condition.TrueCondition);
+                    bool idVisible = false;
+                    for (int i = 0; i < elements.Count; i++)
+                    {
+                        AutomationElement label = elements[i];
+                        string name = label.Current.Name ?? "";
+                        if (name.IndexOf(extensionId, StringComparison.OrdinalIgnoreCase) < 0)
+                            continue;
+                        idVisible = true;
+                        AutomationElement card = label;
+                        for (int depth = 0; depth < 8; depth++)
+                        {
+                            card = TreeWalker.ControlViewWalker.GetParent(card);
+                            if (card == null || card.Equals(window)) break;
+                            if (InvokePageReload(card, top))
+                            {
+                                Log("BROWSER MANAGER: matching-ID card Reload invoked for " +
+                                    browser + " ID ending " + extensionId.Substring(28));
+                                Thread.Sleep(450);
+                                return true;
+                            }
+                        }
+                    }
+                    if (attempt == 17)
+                        Log("BROWSER MANAGER: matching-ID card reload unavailable; ID visible=" +
+                            idVisible + "; retry through extension bootstrap only");
+                }
+                catch (Exception e)
+                {
+                    if (attempt == 17)
+                        Log("BROWSER MANAGER: matching card inaccessible " + e.GetType().Name);
+                }
+            }
+            return false;
+        }
+
+        // External Chrome process command lines deliberately reject some chrome-extension:
+        // navigations. Use the address bar of a confirmed Chrome/Edge foreground window
+        // only, never inject keys into another application. This is a one-off bootstrap
+        // for older Siman releases that had no built-in self-update watcher.
+        private static bool NavigateExistingBrowser(string browser, string uri)
+        {
+            if (!Environment.UserInteractive) return false;
+            try
+            {
+                bool ready = false;
+                for (int pass = 0; pass < 16; pass++)
+                {
+                    if (IsBrowserForeground(browser)) { ready = true; break; }
+                    foreach (Process process in Process.GetProcessesByName(browser))
+                    {
+                        try
+                        {
+                            if (process.MainWindowHandle == IntPtr.Zero) continue;
+                            SetForegroundWindow(process.MainWindowHandle);
+                            Thread.Sleep(110);
+                            if (IsBrowserForeground(browser)) { ready = true; break; }
+                        }
+                        catch { }
+                    }
+                    if (ready) break;
+                    Thread.Sleep(130);
+                }
+                if (!ready)
+                {
+                    Log("BROWSER UPDATE: foreground browser window unavailable; no keyboard injection");
+                    return false;
+                }
+                // Prefer the actual UI Automation address-bar control over synthetic
+                // Ctrl+V. This avoids relying on clipboard timing in a running browser.
+                try
+                {
+                    AutomationElement window = AutomationElement.FromHandle(GetForegroundWindow());
+                    AutomationElementCollection edits = window.FindAll(
+                        TreeScope.Descendants,
+                        new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Edit));
+                    for (int i = 0; i < edits.Count; i++)
+                    {
+                        AutomationElement edit = edits[i];
+                        string name = (edit.Current.Name ?? "").ToLowerInvariant();
+                        if (!(name.Contains("address") || name.Contains("주소") ||
+                            name.Contains("url") || name.Contains("search or enter") ||
+                            name.Contains("search google or type"))) continue;
+                        object raw;
+                        if (!edit.TryGetCurrentPattern(ValuePattern.Pattern, out raw)) continue;
+                        ValuePattern pattern = (ValuePattern)raw;
+                        if (pattern.Current.IsReadOnly) continue;
+                        edit.SetFocus();
+                        pattern.SetValue(uri);
+                        Thread.Sleep(140);
+                        if (!IsBrowserForeground(browser)) return false;
+                        SendKeys.SendWait("{ENTER}");
+                        Log("BROWSER UPDATE: extension URL dispatched using Chrome/Edge UI Automation address bar");
+                        return true;
+                    }
+                    Log("BROWSER UPDATE: accessibility address bar not found, using keyboard fallback");
+                }
+                catch (Exception e)
+                {
+                    Log("BROWSER UPDATE: accessibility fallback " + e.GetType().Name);
+                }
+                // Preserve clipboard when it contains text; avoid replacing personal data.
+                string original = null;
+                try { if (Clipboard.ContainsText()) original = Clipboard.GetText(); }
+                catch { }
+                try
+                {
+                    Clipboard.SetText(uri);
+                    SendKeys.SendWait("^l");
+                    Thread.Sleep(110);
+                    if (!IsBrowserForeground(browser)) return false;
+                    SendKeys.SendWait("^v");
+                    Thread.Sleep(110);
+                    if (!IsBrowserForeground(browser)) return false;
+                    SendKeys.SendWait("{ENTER}");
+                    Thread.Sleep(350);
+                    Log("BROWSER UPDATE: extension address navigation sent via verified " + browser + " foreground window");
+                    return true;
+                }
+                finally
+                {
+                    try
+                    {
+                        if (original != null) Clipboard.SetText(original);
+                        else Clipboard.Clear();
+                    }
+                    catch { }
+                }
+            }
+            catch (Exception e)
+            {
+                Log("BROWSER UPDATE: foreground navigation unavailable (" + e.GetType().Name + ")");
+                return false;
+            }
         }
 
         public static bool OpenBrowser(string browser, string uri)
@@ -459,21 +913,50 @@ namespace SimanSetup
             {
                 string path = Program.InstallCore();
                 ready = true;
+                // Complete the upgrade in Chrome/Edge too: no manual extension reload.
+                status.Text = "Chrome · Edge의 기존 심안에 새 코드 반영 중...";
+                Application.DoEvents();
+                Program.BrowserUpdateResult applied = Program.ApplyBrowserUpdates();
+                if (applied.Found > 0)
+                {
+                    status.Text = applied.Failed == 0 ? "자동 업데이트 완료 ✓ · " + applied.Details :
+                        "파일 설치 완료 · 브라우저 적용 일부 미확인 (" + applied.Confirmed + "/" + applied.Found + ")";
+                    if (applied.Failed == 0 && automatic)
+                    {
+                        var completeTimer = new System.Windows.Forms.Timer();
+                        completeTimer.Interval = 1800;
+                        completeTimer.Tick += delegate {
+                            completeTimer.Stop(); completeTimer.Dispose();
+                            Close();
+                        };
+                        completeTimer.Start();
+                    }
+                }
+                else status.Text = "파일 설치 완료 · 브라우저 최초 등록 안내";
                 status.ForeColor = Color.FromArgb(25, 123, 74);
-                status.Text = (wasInstalledAtStart ? "자동 업데이트 완료" : "최초 설치 완료") +
-                    " ✓  (v" + Program.AppVersion + ")";
+                if (applied.Found == 0)
+                    status.Text = (wasInstalledAtStart ? "설치 파일 갱신 완료" : "최초 설치 완료") +
+                        " ✓  (v" + Program.AppVersion + ")";
                 pathText.Text = path;
-                if (!wasInstalledAtStart)
+                if (applied.Found == 0)
                 {
                     MessageBox.Show(this,
                         "심안 파일 설치가 완료됐습니다.\n\n아래의 Chrome 또는 Edge 등록 버튼으로 최초 한 번만 연결하세요.\n이후 새 설치 관리자는 이 경로를 자동으로 덮어씁니다.",
                         "심안 - 최초 설치 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
+                else if (applied.Failed > 0)
+                {
+                    MessageBox.Show(this,
+                        "심안 코드 파일은 업데이트됐지만 일부 브라우저에서 새 코드 적용 확인을 받지 못했습니다.\n\n" +
+                        applied.Details + "\n기존 확장프로그램은 삭제하지 않았습니다.\n\n진단 로그: " + Program.LogPath,
+                        "심안 - 브라우저 자동 적용 점검", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
                 else if (!automatic)
                 {
                     MessageBox.Show(this,
-                        "기존 심안을 같은 위치에 덮어썼습니다.\n브라우저에 저장된 원문과 검색 색인은 유지됩니다.\n\n기존 확장프로그램을 삭제하거나 다시 등록하지 마세요.\n실행 중인 브라우저에서는 기존 심안 카드 새로고침 또는 브라우저 재시작으로 새 코드를 적용하세요.",
-                        "심안 - 자동 업데이트 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        "자동 덮어쓰기 및 브라우저 확장 새로고침 완료.\n" + applied.Details +
+                        "\n\n기존 대화 원문과 검색 색인은 유지됩니다.",
+                        "심안 - 전체 업데이트 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
             catch (Exception e)
