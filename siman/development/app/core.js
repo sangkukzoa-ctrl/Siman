@@ -87,6 +87,118 @@ function geminiImport(data,filename=''){
 }
 function parseImport(data,filename=''){
  const gemini=geminiImport(data,filename);if(gemini.length)return gemini;let files=[];if(Array.isArray(data)){for(const x of data){let c=x?.mapping?chatgpt(x):x?.chat_messages?claude(x):x?.deploymentConversationId?chatllm(x):null;if(c&&c.messages.length)files.push(c)}}else if(typeof data==='object'&&data){let arr=data.conversations||data.chats||data.items||data.data;if(Array.isArray(arr))files=parseImport(arr,filename);else{const c=data.mapping?chatgpt(data):data.chat_messages?claude(data):data.deploymentConversationId?chatllm(data):null;if(c?.messages.length)files.push(c)}}return files}
+/* ===== Rich-component flattening (v1.5.16) =====
+   ChatLLM returns an assistant message as the markdown it renders, and that
+   markdown embeds ChatLLM's own layout components (<box>, <row>, <Entity/>,
+   <Cite/>, <Link/> ...). An archive built from the API therefore stores those
+   tags verbatim, so the reader showed raw markup instead of the sentence the
+   user actually read. plainText() rewrites a component into the words a reader
+   saw, and leaves fenced or inline code untouched so real markup inside a
+   conversation survives. Stored records are never rewritten: flattening runs
+   when a record is searched or displayed, which also repairs older archives. */
+const COMPONENT_KEEP=new Set(['box','row','column','col','stack','grid','card','group','section','frame','text','badge','label','caption','note','callout','tabs','tab','accordion','panel','steps','step','list','item','quote','heading','title']);
+const COMPONENT_DROP=new Set(['divider','spacer','AsyncImage','Image','Video','Chart','Icon','Avatar','Spinner','Skeleton','Progress','Cite','Ref','Footnote']);
+const COMPONENT_SUB={Entity:'value',Link:'title'};
+const COMPONENT_HINT=new RegExp('</?(?:'+[...COMPONENT_KEEP,...COMPONENT_DROP,...Object.keys(COMPONENT_SUB)].join('|')+')(?=[\\s/>])');
+const CODE_SPAN=/```[\s\S]*?```|`[^`\n]*`/g;
+const REMINDER_BLOCK=/<system_reminder\b[^>]*>[\s\S]*?<\/system_reminder>/gi;
+const CLOSE_TAG=/<\/\s*([A-Za-z0-9_.:-]+)\s*>/y;
+const TAG_CHAR=/[A-Za-z0-9_.:-]/;
+function readClose(s,i){CLOSE_TAG.lastIndex=i;const m=CLOSE_TAG.exec(s);return m?{name:m[1],end:CLOSE_TAG.lastIndex}:null}
+// Reads one opening tag with a real scanner, so an attribute value that contains
+// '>' or '/>' (a URL, an array of citation refs) never ends the tag early.
+function readOpen(s,i){
+ let j=i+1;const ns=j;
+ while(j<s.length&&TAG_CHAR.test(s[j]))j++;
+ const name=s.slice(ns,j);
+ if(!name)return null;
+ const attrs={};
+ while(j<s.length){
+  while(j<s.length&&/\s/.test(s[j]))j++;
+  if(j>=s.length)return null;
+  if(s[j]==='>')return {name,attrs,selfClose:false,end:j+1};
+  if(s[j]==='/'&&s[j+1]==='>')return {name,attrs,selfClose:true,end:j+2};
+  const an=j;
+  while(j<s.length&&!/[\s=>/]/.test(s[j]))j++;
+  const key=s.slice(an,j);
+  if(!key){j++;continue}
+  while(j<s.length&&/\s/.test(s[j]))j++;
+  if(s[j]!=='='){attrs[key]=true;continue}
+  j++;
+  while(j<s.length&&/\s/.test(s[j]))j++;
+  if(s[j]==='"'||s[j]==="'"){
+   const q=s[j];j++;const vs=j;
+   while(j<s.length&&s[j]!==q)j++;
+   attrs[key]=s.slice(vs,j);j++;
+  }else if(s[j]==='{'){
+   let depth=0;const vs=j;
+   while(j<s.length){
+    const c=s[j];
+    if(c==='"'||c==="'"){const q=c;j++;while(j<s.length&&s[j]!==q)j++;j++;continue}
+    if(c==='{')depth++;
+    else if(c==='}'){depth--;if(!depth){j++;break}}
+    j++;
+   }
+   attrs[key]=s.slice(vs+1,Math.max(vs+1,j-1));
+  }else{
+   const vs=j;
+   while(j<s.length&&!/[\s>]/.test(s[j]))j++;
+   attrs[key]=s.slice(vs,j);
+  }
+ }
+ return null;
+}
+function tidyProse(s){return s.replace(/^[ \t]+/gm,'').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim()}
+function flattenProse(s){
+ if(s.indexOf('<')<0)return s;
+ let out='',i=0,changed=false;
+ while(i<s.length){
+  const lt=s.indexOf('<',i);
+  if(lt<0){out+=s.slice(i);break}
+  out+=s.slice(i,lt);
+  if(s[lt+1]==='/'){
+   const c=readClose(s,lt);
+   if(c&&(COMPONENT_KEEP.has(c.name)||COMPONENT_DROP.has(c.name)||COMPONENT_SUB[c.name])){i=c.end;changed=true;continue}
+   out+='<';i=lt+1;continue;
+  }
+  const t=readOpen(s,lt);
+  if(!t||!(COMPONENT_KEEP.has(t.name)||COMPONENT_DROP.has(t.name)||COMPONENT_SUB[t.name])){out+='<';i=lt+1;continue}
+  changed=true;
+  // A self-closing Entity/Link carries its label in an attribute; a paired one
+  // carries it as inner text, which the walk keeps anyway.
+  if(COMPONENT_SUB[t.name]&&t.selfClose){
+   const v=t.attrs[COMPONENT_SUB[t.name]];
+   out+=typeof v==='string'?v:(t.name==='Link'&&typeof t.attrs.url==='string'?t.attrs.url:'');
+  }
+  i=t.end;
+ }
+ return changed?tidyProse(out):s;
+}
+function plainText(raw){
+ let s=String(raw??'');
+ if(!s||s.indexOf('<')<0)return s;
+ // The platform reminder is not conversation content, so it goes before the
+ // component test: a message that carries only a reminder has no layout tag to
+ // hint at, and used to slip through with the reminder intact.
+ if(/system_reminder/i.test(s))s=s.replace(REMINDER_BLOCK,'');
+ if(!COMPONENT_HINT.test(s))return s;
+ let out='',last=0,m;CODE_SPAN.lastIndex=0;
+ while((m=CODE_SPAN.exec(s))){out+=flattenProse(s.slice(last,m.index))+m[0];last=m.index+m[0].length}
+ out+=flattenProse(s.slice(last));
+ return out;
+}
+// Flattening is memoised per message object, so one search or one reader pass
+// pays for it once and later passes reuse the result.
+const PLAIN_CACHE=new WeakMap();
+function plainOf(m){
+ const t=String(m?.text??'');
+ if(!m||typeof m!=='object')return plainText(t);
+ const hit=PLAIN_CACHE.get(m);
+ if(hit&&hit.src===t)return hit.out;
+ const out=plainText(t);
+ PLAIN_CACHE.set(m,{src:t,out});
+ return out;
+}
 /* ===== Search engine R2: grouped, ranked and tolerant matching =====
    The v1.5.13 baseline matched one literal substring per message and returned
    flat, unranked rows. R2 keeps the same stored data and adds: conversation
@@ -95,10 +207,15 @@ function parseImport(data,filename=''){
    matching, plus optional one-edit fuzzy matching. */
 const HANGUL_FIRST=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const JAMO_ONLY=/^[\u3131-\u318E]+$/;
-const SEARCH_DEFAULTS={mode:'and',ignoreSpace:true,fuzzy:false,initial:false,regex:false,limit:400,perConversation:5,around:90};
+const SEARCH_DEFAULTS={mode:'and',ignoreSpace:true,fuzzy:false,initial:false,regex:false,exactOnly:false,limit:400,perConversation:5,around:90};
 const PROBE_CACHE=new WeakMap();
 
-function normOf(raw){return String(raw??'').normalize('NFKC').toLocaleLowerCase()}
+// Zero-width and formatting characters survive NFKC and are not matched by
+// /\s/, so a body pasted from a rendered page can hide one inside a word and
+// break both "마군" and "마 군". They are stripped from every normalized view
+// and from the query, so the compact and strict paths agree.
+const INVISIBLE=/[\u00ad\u200b-\u200f\u2060\ufeff]/g;
+function normOf(raw){return String(raw??'').normalize('NFKC').toLocaleLowerCase().replace(INVISIBLE,'')}
 function initialsOf(text){let out='';for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);out+=(c>=0xAC00&&c<=0xD7A3)?HANGUL_FIRST[Math.floor((c-0xAC00)/588)]:text[i]}return out}
 function makeProbe(raw){return {raw:String(raw??''),norm:null,compact:null,initial:null,initialCompact:null,map:null,mapIgnore:null,rawMap:null}}
 function probeFor(key,raw){
@@ -134,17 +251,53 @@ function compactMap(p,ignoreSpace){
 function normToRawMap(p){
  if(p.rawMap)return p.rawMap;
  const start=[],end=[];let i=0;
- for(const ch of p.raw){const n=ch.normalize('NFKC').toLocaleLowerCase();for(let k=0;k<n.length;k++){start.push(i);end.push(i+ch.length)}i+=ch.length}
+ for(const ch of p.raw){const n=ch.normalize('NFKC').toLocaleLowerCase().replace(INVISIBLE,'');for(let k=0;k<n.length;k++){start.push(i);end.push(i+ch.length)}i+=ch.length}
  p.rawMap={start,end};return p.rawMap;
 }
 function toRaw(p,a,b,ignoreSpace){
  const m=compactMap(p,ignoreSpace);
  const na=m[Math.max(0,Math.min(a,m.length-1))],nb=m[Math.max(0,Math.min(b,m.length-1))];
- if(p.norm.length===p.raw.length)return [na,nb];
- const r=normToRawMap(p);
- const s=r.start[Math.max(0,Math.min(na,r.start.length-1))]??0;
- const e=r.end[Math.max(0,Math.min(nb-1,r.end.length-1))]??p.raw.length;
- return [s,Math.max(s,e)];
+ let s,e;
+ if(p.norm.length===p.raw.length){s=na;e=nb}
+ else{
+  const r=normToRawMap(p);
+  s=r.start[Math.max(0,Math.min(na,r.start.length-1))]??0;
+  e=r.end[Math.max(0,Math.min(nb-1,r.end.length-1))]??p.raw.length;
+  if(e<s)e=s;
+ }
+ // Whitespace-insensitive matching ends a hit on the next non-space character,
+ // so the range used to swallow the line break that followed the word and the
+ // highlight bled past it. A match never ends on whitespace.
+ while(e>s&&/\s/.test(p.raw[e-1]))e--;
+ return [s,e];
+}
+/* v1.5.16 ranking. Two signals decide which conversation answers the query.
+   (1) Where a hit lands: "준법" inside "기준법" is not the word 준법, so a hit
+   that touches a word edge on both sides outranks one buried inside a longer
+   word. Korean particles attach without a space, so this is a ranking weight,
+   never a filter.
+   (2) Whether the words are together: "준법 정신" typed as one thought must beat
+   a message where 준법 and 정신 happen to appear far apart. */
+const WORD_CHAR=/[0-9a-z\uac00-\ud7a3\u3131-\u318e]/;
+function isWordChar(ch){return !!ch&&WORD_CHAR.test(ch)}
+function boundaryQuality(p,a,b,ignoreSpace){
+ const n=ensureNorm(p);
+ let s=a,e=b;
+ if(ignoreSpace){const m=compactMap(p,true);s=m[Math.max(0,Math.min(a,m.length-1))];e=m[Math.max(0,Math.min(b,m.length-1))]}
+ const left=s<=0||!isWordChar(n[s-1]);
+ const right=e>=n.length||!isWordChar(n[e]);
+ return (left?1:0)+(right?1:0);
+}
+// Phrase adjacency follows the same spacing rule as the tokens. With
+// "띄어쓰기 무시" on, the words must be adjacent in the compact text; with it
+// off the text still holds its spaces, so the words are joined by one-or-more
+// spaces instead of being glued into a string that can never occur there.
+function phraseHit(text,tokens,ignoreSpace){
+ if(tokens.length<2)return false;
+ for(const t of tokens)if(t.initial||t.regex||t.wildcard)return false;
+ if(ignoreSpace){const joined=tokens.map(t=>t.text).join('');return !!joined&&text.indexOf(joined)>=0}
+ const pattern=tokens.map(t=>t.text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+');
+ try{return new RegExp(pattern).test(text)}catch{return false}
 }
 function wildcardRegExp(token){
  const parts=String(token).split('*').map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
@@ -239,7 +392,7 @@ function parseQuery(query,opts){
    continue;
   }
   if(!t.quoted&&JAMO_ONLY.test(t.text)){tokens.push({text:t.text,neg:t.neg,initial:true});continue}
-  let text=t.text.normalize('NFKC').toLocaleLowerCase();
+  let text=t.text.normalize('NFKC').toLocaleLowerCase().replace(INVISIBLE,'');
   if(!text)continue;
   if(o.ignoreSpace)text=text.replace(/\s+/g,'');
   if(!text)continue;
@@ -258,20 +411,39 @@ function matchText(raw,parsed,opts,key){
  const p=probeFor(key,raw);
  const base=ensureCompact(p,opts.ignoreSpace);
  let ini=null;
- let score=0,matched=0,positive=0;const all=[];
+ let score=0,matched=0,positive=0,quality=2;const all=[],pos=[];
  for(const tk of parsed.tokens){
   if(!tk.neg)positive++;
-  let space=base;
+  let space=base,mapSpace=opts.ignoreSpace;
   if(tk.initial){if(!ini)ini=ensureInitial(p,opts.ignoreSpace);space=ini}
+  // A regex is written against the text as it reads, spaces included, so it
+  // runs on the normalized text and its hit is mapped back without compaction.
+  if(tk.regex){space=ensureNorm(p);mapSpace=false}
   const hits=matchToken(space,tk,opts);
   if(tk.neg){if(hits.length)return null;continue}
   if(!hits.length){if(opts.mode==='or')continue;return null}
   matched++;score+=10+Math.min(hits.length,5);
-  for(const h of hits.slice(0,8))all.push(toRaw(p,h[0],h[1],opts.ignoreSpace));
+  // A quoted phrase, a wildcard, a regex and an initial-consonant probe are
+  // explicit requests for that exact shape, so their word edges are not scored.
+  const literal=!tk.initial&&!tk.regex&&!tk.wildcard&&!tk.quoted;
+  let best=literal?0:2;
+  for(let i=0;i<hits.length;i++){
+   if(literal)best=Math.max(best,boundaryQuality(p,hits[i][0],hits[i][1],opts.ignoreSpace));
+   if(i<8)all.push(toRaw(p,hits[i][0],hits[i][1],mapSpace));
+  }
+  if(literal)quality=Math.min(quality,best);
+  score+=best*3;
+  pos.push(tk);
  }
  if(!matched)return null;
  if(opts.mode==='or'&&matched===positive)score+=8;
- return {score,ranges:mergeRanges(all),matched};
+ const phrase=phraseHit(base,pos,opts.ignoreSpace);
+ if(phrase)score+=25;
+ // "구문 일치만" is a filter, not a hint: once the reader types two words they
+ // mean the words together, so a message where the words sit far apart is not
+ // an answer. A single word has no phrase to require, so the filter is inert.
+ if(opts.exactOnly&&pos.length>1&&!phrase)return null;
+ return {score,ranges:mergeRanges(all),matched,quality,phrase};
 }
 function makeSnippet(text,ranges,around){
  const s=String(text??'');
@@ -291,6 +463,7 @@ function negHit(raw,negs,opts,key){
  for(const tk of negs){
   let space=base;
   if(tk.initial){if(!ini)ini=ensureInitial(p,opts.ignoreSpace);space=ini}
+  if(tk.regex)space=ensureNorm(p);
   if(matchToken(space,tk,opts).length)return true;
  }
  return false;
@@ -310,24 +483,24 @@ function search(records,query,filters,options){
   if(filters&&filters.provider&&r.provider!==filters.provider)continue;
   if(negs.length){
    let excluded=negHit(r.title,negs,opts,r);
-   if(!excluded)for(const m of r.messages||[]){if(negHit(m.text,negs,opts,m)){excluded=true;break}}
+   if(!excluded)for(const m of r.messages||[]){if(negHit(plainOf(m),negs,opts,m)){excluded=true;break}}
    if(excluded)continue;
   }
   const titleRes=matchText(r.title,pos,opts,r);
   const rows=[];
   for(const m of r.messages||[]){
    if(filters&&filters.role&&filters.role!=='all'&&m.role!==filters.role)continue;
-   const res=matchText(m.text,pos,opts,m);
+   const res=matchText(plainOf(m),pos,opts,m);
    if(!res)continue;
    // v1.5.15: keep only the match position here. Preview text is built after sorting
    // and truncation, so rows that are never displayed allocate no snippet strings.
-   rows.push({key:r.key,provider:r.provider,title:r.title,projectName:r.projectName||'',index:m.index,role:m.role,uid:m.uid,score:res.score,text:m.text,ranges:res.ranges});
+   rows.push({key:r.key,provider:r.provider,title:r.title,projectName:r.projectName||'',index:m.index,role:m.role,uid:m.uid,score:res.score,text:plainOf(m),ranges:res.ranges,phrase:res.phrase,matched:res.matched});
   }
   if(!titleRes&&!rows.length)continue;
   rows.sort((a,b)=>b.score-a.score||a.index-b.index);
   const shown=rows.slice(0,opts.perConversation).map(x=>{
    const sn=makeSnippet(x.text,x.ranges,opts.around);
-   return {key:x.key,provider:x.provider,title:x.title,projectName:x.projectName,index:x.index,role:x.role,uid:x.uid,score:x.score,snippet:sn.text,snippetRanges:sn.ranges};
+   return {key:x.key,provider:x.provider,title:x.title,projectName:x.projectName,index:x.index,role:x.role,uid:x.uid,score:x.score,snippet:sn.text,snippetRanges:sn.ranges,phrase:x.phrase,matched:x.matched};
   });
   const groupScore=(titleRes?60+titleRes.score:0)+rows.reduce((s,x)=>s+Math.min(x.score,40),0)+Math.min(rows.length,10)*3;
   groups.push({key:r.key,provider:r.provider,title:r.title,projectName:r.projectName||'',url:r.url||'',updated:r.updated||'',complete:!!r.complete,
@@ -351,5 +524,5 @@ function find(records,query,filters={},limit=300){
  return out.slice(0,limit);
 }
 G.SimanCore={PROVIDERS,clean,providerFromUrl,sourceUrl,textFrom,record,msg,chatgpt,claude,chatllm,htmlMessages,parseImport,geminiImport,find,snippet,pickArray,
- search,parseQuery,matchRanges,SEARCH_DEFAULTS,normOf,initialsOf};
+ plainText,plainOf,search,parseQuery,matchRanges,SEARCH_DEFAULTS,normOf,initialsOf};
 })(globalThis);
