@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-05",
+  "as_of": "2026-12-06",
   "timezone": "Asia/Seoul",
   "project": "심안(心眼) / Siman",
   "publisher": "2bornot",
-  "requested_action": "Approved: v1.5.16 search fixes (layout tag plain text, dead Cite removal, ranking, phrase-only filter, invisible-character spacing) plus full release publication and fixed siman-beta pointer replacement.",
-  "task_status": "v1516_released_public_fixed_pointer_updated_user_install_check_pending",
-  "next_task": null,
+  "requested_action": "Approved: v1.5.17 sync/resync and live-search fixes. Code verified green in CI and published on 2026-12-06 as siman-v1.5.17 with the fixed siman-beta pointer replaced.",
+  "task_status": "v1517_published",
+  "next_task": "SIMAN-V1517-RUNTIME-CONFIRM",
   "approved_active_development_tasks": [],
   "normal_chat_only": true,
   "agent_allowed": false,
@@ -19,8 +19,8 @@
     "source_tree": "3bfc7f13f88b9060a6e20b6560c2e4bf5b7288ae",
     "main_snapshot": "d1a7af4196eb724d9d3327a534f48cbdd17e255c",
     "release_ci_commit": "929f8a2c5c8e55f3965f9070069541b2c5192928",
-    "work_branch": "siman-v1516/2026-12-04",
-    "base_commit": "573996c55ad9c06636187f4fabe2264fc266d6e2",
+    "work_branch": "siman-v1517/2026-12-05",
+    "base_commit": "949a4195",
     "source_tree_v1514": "eb30ad73f50776bf194d7bd4ede4ed891c7780f0",
     "siman_tree_v1514": "6ad6caa9c00279e90084224ede26121a770a2b11",
     "baseline_manifest_v1514": "HANDOFF/BASELINE_MANIFEST_v1514.json",
@@ -32,38 +32,45 @@
     "source_tree_v1516": "57ac8c368ed394348c735e315e170771fdf5873d",
     "siman_tree_v1516": "b7b1bc912c51aedc458b2ddf2ca4c8f9c14a713c",
     "root_tree_v1516": "32723c4e116fd5568dacd198654f00310f78105b",
-    "baseline_manifest_v1516": "HANDOFF/BASELINE_MANIFEST_v1516.json"
+    "baseline_manifest_v1516": "HANDOFF/BASELINE_MANIFEST_v1516.json",
+    "source_tree_v1517": "456b63f513c387a64f90148b73dd4787d97d25a9",
+    "siman_tree_v1517": "d367d7eddf6c4c30a9ce0485fcd8227085bdb1f3",
+    "baseline_manifest_v1517": "HANDOFF/BASELINE_MANIFEST_v1517.json"
   },
   "release": {
-    "version": "1.5.16",
-    "installer_revision": 13,
-    "tag": "siman-v1.5.16",
+    "version": "1.5.17",
+    "installer_revision": 14,
+    "tag": "siman-v1.5.17",
+    "release_id": 471155575,
     "fixed_tag": "siman-beta",
-    "url": "https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.16",
+    "fixed_release_id": 440039369,
+    "url": "https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.17",
     "beta_url": "https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta",
     "exe_url": "https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/SimanSetup.exe",
     "zip_url": "https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/Siman-Windows.zip",
-    "build_run": "https://github.com/sangkukzoa-ctrl/assets/actions/runs/47484565074",
-    "build_commit": "929f8a2c5c8e55f3965f9070069541b2c5192928",
+    "build_run": "https://github.com/sangkukzoa-ctrl/assets/actions/runs/47640650354",
+    "build_commit": "768c4c11111787c535715a71e8337b096a9793ca",
     "published": true,
     "prerelease": false,
     "fixed_pointer_prerelease": false,
     "asset_sha256": {
-      "exe": "b9afc12763c7a48575cabb2991d48984154fa4e32087d313ae840b792878a903",
-      "windows_zip": "23f7c3694adef6366d2f51479ed8eaa978d212e4234ac698894137254b55c653",
-      "source_zip": "a0deac22b7f29028513438293230700797ce6a750985efd7e8ac95b3a1ed08ca",
-      "webstore_zip": "3131e2e33489f187390be355c476155ab6e692e4d2be199fc0fbfa60f121fb97"
+      "exe": "af2c99300a68cad1915cf06bf39c828f0c53304c9f0462d9cca612f70253ad21",
+      "windows_zip": "2553e3902cf32c84bfdfaa5e26bb3e0d49f20ec75ed50c7e50194ed8bb294e2d",
+      "source_zip": "be5b770634434289aba3e32dd20fe64b60b7bf8a2849222870fa72f253d2e5f2",
+      "webstore_zip": "41b12f4a9c1c6529457cbb515ec04262ae5b02e2df064ba846aab9c2433c3497"
     },
     "asset_sizes": {
-      "SimanSetup.exe": 201216,
-      "Siman-Windows.zip": 183911,
-      "Siman_SOURCE.zip": 258676,
-      "Siman_WEBSTORE.zip": 121929
+      "SimanSetup.exe": 203264,
+      "Siman-Windows.zip": 183565,
+      "Siman_SOURCE.zip": 264148,
+      "Siman_WEBSTORE.zip": 123936
     },
     "versioned_and_fixed_asset_digests_equal": true,
     "fixed_pointer_assets_replaced": true,
     "fixed_pointer_asset_count": 6,
-    "anonymous_download_verified": "siman-beta 4 assets + siman-v1.5.16 SimanSetup.exe, all SHA-256 MATCH; fixed-link manifest.json = 1.5.16"
+    "anonymous_download_verified": "siman-beta/Siman-Windows.zip 183565 bytes sha256 2553e390... and siman-v1.5.17/SimanSetup.exe 203264 bytes sha256 af2c9930... both downloaded anonymously and matched; GitHub asset digests match on both releases",
+    "fixed_tag_note": "the siman-beta git tag still points at 7a893401 (2026-11-10) as before; only the release assets and title were replaced, which is the established fixed-link practice",
+    "auto_update_channel": "none; SimanSetup.cs has no network update check, so publishing does not push to existing users"
   },
   "verification": {
     "historical_ci": "success",
@@ -124,6 +131,19 @@
       "Windows EXE compile, first install, in-place upgrade, user file preservation, repeated update",
       "Chrome for Testing v1.5.15 -> v1.5.16 same-ID background ACK",
       "artifact re-downloaded and inspected: 4 assets + SHA text, inner zips integrity OK"
+    ],
+    "windows_ci_v1517": "success",
+    "windows_ci_run_v1517": "https://github.com/sangkukzoa-ctrl/assets/actions/runs/47640650354",
+    "windows_ci_commit_v1517": "768c4c11111787c535715a71e8337b096a9793ca",
+    "windows_ci_artifact_v1517": "Siman-Handoff-v1.5.17-Windows-CI (717,607 bytes, artifact id 15983289781)",
+    "windows_ci_checks_v1517": [
+      "171 exact Git blobs against BASELINE_MANIFEST_v1517.json",
+      "21 Node regression suites PASS",
+      "JS syntax and manifest 1.5.17",
+      "Windows EXE compile, first install, in-place upgrade, user file preservation, repeated update (39 extension files)",
+      "Chrome for Testing v1.5.13 -> v1.5.17 same-ID background ACK",
+      "artifact re-downloaded: all five HANDOFF-CANDIDATE-SHA256.txt lines matched the extracted files",
+      "packaged README_INSTALL_BETA.txt re-read: no '1.5.15' and no 'Beta' string remains"
     ]
   },
   "last_user_log": {
@@ -163,7 +183,8 @@
     }
   },
   "unresolved": [
-    "User-side real Chrome install of v1.5.16: confirm BROWSER RELOADED ACK, same extension ID, preserved local archive",
+    "User-side real Chrome install of v1.5.17: confirm BROWSER RELOADED ACK, same extension ID, preserved local archive",
+    "Confirm on real archives that the two reported defects are gone (partial conversation results, live re-search while a conversation tab stays open); inspect SEARCH_SUBMIT / SEARCH_RESULT / RECORD_OVERWRITE lines if they persist",
     "Evaluate v1.5.16 ranking and phrase-only filter on real user archives (Korean initial consonant and fuzzy false-positive rate); tune defaults if needed",
     "Explain ChatGPT completion decrease 532 -> 183 without assuming deletion; verify profile/ID/archive continuity, then residual 429 recovery",
     "Confirm Claude 503 retry in user account",
@@ -186,7 +207,7 @@
     "raw_private_logs_included": false
   },
   "release_authorization": "GRANTED for siman-v1.5.16 as a full (non-prerelease) release and for overwriting the fixed siman-beta pointer assets. Production main remains untouched.",
-  "next_action": "User-side real Chrome install of v1.5.16: confirm BROWSER RELOADED ACK, same extension ID, preserved local archive, and evaluate the phrase-only filter and ranking on real archives.",
+  "next_action": "User-side real Chrome install of v1.5.17: confirm BROWSER RELOADED ACK, same extension ID, preserved local archive, and confirm the two reported defects are gone on real archives.",
   "development_v1514": {
     "version": "1.5.14",
     "installer_revision": 12,
@@ -451,6 +472,113 @@
       "BETA_RELEASE_NOTES.md"
     ],
     "note": "CI artifact HANDOFF-CANDIDATE-SHA256.txt still carries a stale Siman_v1.5.13_WEBSTORE.zip line from the workflow template; the published SHA256SUMS-v1.5.16.txt lists only the four v1.5.16 assets.",
+    "auto_update_channel": "none; SimanSetup.cs has no network update check, so publishing does not push to existing users",
+    "main_untouched": "Siman made no commit to main."
+  },
+  "development_v1517": {
+    "version": "1.5.17",
+    "installer_revision": 14,
+    "published": true,
+    "branch": "siman-v1517/2026-12-05",
+    "base_commit": "949a4195",
+    "scope": [
+      "search.js/page.js/content.js: VERSION from chrome.runtime.getManifest(); hardcoded 1.5.15/1.5.16 strings removed from log filename, UI_BOOT, ping() and visit status",
+      "store.js: merge() compares message signature sets (role + first 120 chars) instead of message counts; source rank web-api 3 > import 2 > visited-dom 1 decides disjoint conflicts and sets needsResync",
+      "store.js: completeIds() excludes records flagged needsResync or below expected message count; mark() allows demotion when reason==='resync'",
+      "store.js: resync(provider) demotes every record of a provider to complete:false/needsResync:true and lowers the catalog entry to partial/resync",
+      "search.html: 'forceResync' checkbox in advanced settings; search.js calls SimanStore.resync() before a provider sync",
+      "content.js: MutationObserver no longer watches characterData; periodic capture 12s -> 60s and skipped when document.hidden",
+      "search.js: loadRecords(reason,autoSearch) no longer auto-runs doSearch after batch/import/boot; only an explicit import re-searches",
+      "search.js: new diagnostics SEARCH_SUBMIT, SEARCH_RESULT, SEARCH_RERUN, READER_OPEN, RECORD_OVERWRITE, FORCE_RESYNC (query text never logged)",
+      "installer/SimanSetup.cs: AppVersion 1.5.17, InstallerRevision 14",
+      "CI: v1.5.17 strings, 21 suites including v1517_sync, BASELINE_MANIFEST_v1517.json"
+    ],
+    "changed_files": [
+      "siman/development/app/content.js",
+      "siman/development/app/manifest.json",
+      "siman/development/app/page.js",
+      "siman/development/app/search.html",
+      "siman/development/app/search.js",
+      "siman/development/app/store.js",
+      "siman/development/installer/SimanSetup.cs",
+      ".github/workflows/siman-handoff-ci.yml"
+    ],
+    "added_files": [
+      "siman/development/tests/v1517_sync.test.cjs",
+      "siman/development/RELEASE_NOTES_v1.5.17.md",
+      "HANDOFF/BASELINE_MANIFEST_v1517.json"
+    ],
+    "baseline_manifest": "generated from the v1.5.17 commit tree; all siman/** and HANDOFF/production_workflows/** blobs",
+    "local_verification": "21/21 regression suites passed in CI on the real tree (run 47612028615). The four suites that failed on a flattened local copy were path artefacts, not code defects.",
+    "ci_attempts": [
+      {
+        "run": "47547469011",
+        "commit": "6b40d594",
+        "result": "failure",
+        "reason": "baseline manifest absent at first code commit (expected)"
+      },
+      {
+        "run": "47547526920",
+        "commit": "e9f17cd5",
+        "result": "failure",
+        "reason": "v155_archive_integrity regression: partial visited capture demoted a verified complete record"
+      },
+      {
+        "run": "47612028615",
+        "commit": "a9a1469a",
+        "result": "success",
+        "reason": "171 blobs verified, 21/21 suites, Windows EXE install/upgrade, Chrome lifecycle all green"
+      },
+      {
+        "run": "47640617252",
+        "commit": "92b3e5b7",
+        "result": "failure",
+        "reason": "expected: README blob changed but BASELINE_MANIFEST_v1517.json was not regenerated yet, so step 3 baseline verification stopped. Steps 4-11 were skipped.",
+        "fix": "manifest regenerated in 768c4c11; run 47640650354 passed all 11 steps"
+      }
+    ],
+    "head_commit": "768c4c11111787c535715a71e8337b096a9793ca",
+    "code_commit": "c8725f75216a69f9e6852d56cafba20da20cf2e9",
+    "baseline_commit": "e9f17cd5014974a56ed9daf45fc580f3f9e9e1eb",
+    "fixes_in_final_commit": [
+      "store.js merge(): a lower-rank source (visited-dom) or an explicitly partial capture can no longer demote a record whose completeness was verified against its expected message count; such a capture is ignored instead of raising needsResync",
+      "store.js merge(): expected count and resync clearing only accept captures of equal or higher source rank",
+      "v1514_deepseek_web / v1514_grok_web: expected version read from manifest.json with a chrome.runtime.getManifest stub, so the page.js version contract is tested instead of a hardcoded 1.5.15"
+    ],
+    "next_step": "User-side runtime confirmation on real archives.",
+    "readme_fix_commit": "92b3e5b706a1c1bbf5e281470a6ca21abb7754fd",
+    "manifest_regen_commit": "768c4c11111787c535715a71e8337b096a9793ca",
+    "readme_fix": "siman/development/README_INSTALL_BETA.txt still announced v1.5.15 Beta inside the packaged ZIP. The hardcoded version was removed from the title and the distribution described as a public release; the filename was kept because the CI workflow and the ZIP layout reference it."
+  },
+  "release_v1517": {
+    "version": "1.5.17",
+    "installer_revision": 14,
+    "tag": "siman-v1.5.17",
+    "release_id": 471155575,
+    "url": "https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.17",
+    "prerelease": false,
+    "draft": false,
+    "build_commit": "768c4c11111787c535715a71e8337b096a9793ca",
+    "ci_run": "47640650354",
+    "ci_result": "success (11/11 steps)",
+    "assets": {
+      "SimanSetup.exe": "af2c99300a68cad1915cf06bf39c828f0c53304c9f0462d9cca612f70253ad21",
+      "Siman-Windows.zip": "2553e3902cf32c84bfdfaa5e26bb3e0d49f20ec75ed50c7e50194ed8bb294e2d",
+      "Siman_SOURCE.zip": "be5b770634434289aba3e32dd20fe64b60b7bf8a2849222870fa72f253d2e5f2",
+      "Siman_WEBSTORE.zip": "41b12f4a9c1c6529457cbb515ec04262ae5b02e2df064ba846aab9c2433c3497",
+      "SHA256SUMS-LATEST.txt": "406 bytes",
+      "BETA_RELEASE_NOTES.md": "3287 bytes"
+    },
+    "fixed_beta_pointer": "moved to v1.5.17 (six assets deleted and re-uploaded, title updated, tag unchanged)",
+    "fixed_beta_release_id": 440039369,
+    "fixed_beta_assets": [
+      "SimanSetup.exe",
+      "Siman-Windows.zip",
+      "Siman_SOURCE.zip",
+      "Siman_WEBSTORE.zip",
+      "SHA256SUMS-LATEST.txt",
+      "BETA_RELEASE_NOTES.md"
+    ],
     "auto_update_channel": "none; SimanSetup.cs has no network update check, so publishing does not push to existing users",
     "main_untouched": "Siman made no commit to main."
   }
