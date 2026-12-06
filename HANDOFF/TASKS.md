@@ -1,11 +1,53 @@
-# TASKS — 2026-12-03
+# TASKS — 2026-12-06
 
 ## 승인된 활성 개발
-없음. v1.5.15가 정식 릴리스로 발행되고 고정 배포 링크까지 v1.5.15로 교체되어, 승인된 활성 개발 과제는 모두 종료됐다.
+
+**SIMAN-V1517-SYNC-RESYNC** — 코드·CI 완료, 공개 발행 승인 대기 (2026-12-06)
+
+- **사용자 요청:** ① 대화의 일부만 검색됨(원 대화와 싱크 불일치) ② 대화를 열어두면 검색이 실시간으로 갱신됨. 두 문제가 v1.5.16에서도 남아 있음. 로그로 판별이 안 되면 다음 패치에서 판별 가능한 로그를 출력할 것.
+- **승인 범위:** 수집·저장·검색 계층, 고급 설정 UI, 버전 표기, 설치 관리자 리비전, 진단 로그, CI/기준선, 릴리스 노트. 확장 ID·설치 경로·고정 배포 주소·저장 데이터는 변경 금지.
+- **수용 기준:** 완료 판정이 실제 메시지 수와 일치 / 조각 충돌 시 재수집 표시 / 강제 재수집 동작 / 대화 탭 자동 캡처 60초·백그라운드 정지 / 수집 종료 후 자동 재검색 없음 / 로그에 검색 이벤트 기록(질의 원문 제외) / CI 21개 스위트 및 앱 JS 구문 검사 통과
+- **브랜치:** `siman-v1517/2026-12-05` (분기 기준 `949a4195`)
+- **변경 파일:** `app/content.js`, `app/manifest.json`, `app/page.js`, `app/search.html`, `app/search.js`, `app/store.js`, `installer/SimanSetup.cs`, `.github/workflows/siman-handoff-ci.yml`
+- **추가 파일:** `tests/v1517_sync.test.cjs`, `RELEASE_NOTES_v1.5.17.md`, `HANDOFF/BASELINE_MANIFEST_v1517.json`
+- **기준선:** `HANDOFF/BASELINE_MANIFEST_v1517.json` — v1.5.17 커밋 트리에서 생성. 171 blob / 개발 트리 `30200778`. v1.5.13~v1.5.16 기록은 그대로 보존.
+- **마지막 commit:** `a9a1469af3650dcab30a555560405d6e88197401` (코드 `c8725f75`, 기준선 `e9f17cd5`)
+- **CI run:** `47612028615` — **success** (2026-12-06T05:13:38Z, 11단계 전건 success)
+  - https://github.com/sangkukzoa-ctrl/assets/actions/runs/47612028615
+  - 기준선 PASS 171 exact Git blobs / 21개 스위트 PASS / EXE 컴파일·최초 설치·제자리 갱신·사용자 파일 보존·반복 갱신(확장 파일 39개) / Chrome for Testing v1.5.13→v1.5.17 동일 ID 백그라운드 ACK / 후보 artifact만, 발행 없음
+- **직전 실패 2건과 원인:** `47547469011`은 첫 코드 커밋에 기준선 매니페스트가 없어 1단계에서 실패(예상된 실패). `47547526920`은 `v155_archive_integrity` 회귀 — 부분 캡처가 검증된 완료 기록을 강등했다.
+- **최종 수정 내용:** ① `store.js merge()` — 낮은 등급 출처(visited-dom) 또는 스스로 부분임을 밝힌 캡처는 기대 메시지 수로 검증된 완료 기록을 강등하지 못한다. 이런 캡처는 `needsResync`를 세우지 않고 무시한다. ② `expected` 계산과 재수집 해제는 같은 등급 이상의 캡처만 반영한다. ③ `v1514_deepseek_web`·`v1514_grok_web` — 기대 버전을 `manifest.json`에서 읽고 `chrome.runtime.getManifest` 스텁을 넣어, 하드코딩 `1.5.15` 대신 page.js의 버전 계약을 검증한다.
+- **실제 Chrome·Edge·실계정 검증:** 미완료 (사용자 실기 확인 대기)
+- **공개 발행 승인:** 아직 없음. 발행은 사용자 승인 후 `siman-beta` 고정 링크와 버전 태그로 진행한다.
+
+## 승인된 활성 개발
+없음. v1.5.16이 정식 릴리스로 발행되고 고정 배포 링크까지 v1.5.16으로 교체되어, 승인된 활성 개발 과제는 모두 종료됐다.
+
+**SIMAN-V1516-SEARCH-FIX** — 완료 (2026-12-05) — 레이아웃 태그 평문 변환, 죽은 참조 제거, 검색 순위·구문 일치 필터, 보이지 않는 문자·정규식 공백 처리. CI success, 정식 릴리스 발행, 고정 링크 교체 완료.
 
 **SIMAN-V1515-SEARCH-PERF** — 완료 (2026-12-03) — 입력 중 검색 제거(Enter/버튼 트리거), 수집 중 자동 재검색 제거, 미리보기 생성 순서 개선. CI success, 정식 릴리스 발행, 고정 링크 교체 완료.
 
 **SIMAN-V1514-SEARCH-R2** — 코드·CI·릴리스 완료, 사용자 실기 확인 대기 — 검색 결과 파편화 해소 + 관대한 검색 문법.
+
+## SIMAN-V1516-SEARCH-FIX
+
+- **사용자 요청:** ① 본문에 ChatLLM 레이아웃 태그가 그대로 노출됨 ② `<Cite>` 같은 죽은 참조가 남음 ③ `준법 정신`을 쳤을 때 `정신질환자의`·`세부 기준 법`이 섞여 올라옴 ④ 띄어쓰기 무시가 가끔 무시되지 않음
+- **승인 범위:** 검색·표시 계층과 그 UI, 버전 표기, 설치 관리자 리비전, CI/기준선, 릴리스 노트. 수집기·저장 형식·확장 ID·설치 경로·배포 주소는 변경 금지.
+- **수용 기준:** 레이아웃 태그가 읽히는 문장으로 변환됨 / 코드 블록 보존 / 죽은 참조 제거 / 경계·인접 신호로 순위 개선 / 「구문 일치만」 필터 동작 / 보이지 않는 문자·엄격 띄어쓰기·정규식 공백 처리 / 저장 데이터 무손실 / CI 20개 스위트 및 앱 JS 구문 검사 통과
+- **브랜치:** `siman-v1516/2026-12-04` (분기 기준 `573996c55ad9c06636187f4fabe2264fc266d6e2`)
+- **변경 파일:** `app/background.js`, `app/content.js`, `app/core.js`, `app/manifest.json`, `app/page.js`, `app/search.html`, `app/search.js`, `app/style.css`, `installer/SimanSetup.cs`, `tests/v1514_autoapply.test.cjs`, `tests/v1515_autoapply.test.cjs`, `.github/workflows/siman-handoff-ci.yml`
+- **추가 파일:** `tests/v1516_plaintext.test.cjs`, `tests/v1516_ranking.test.cjs`, `tests/v1516_spacing.test.cjs`, `RELEASE_NOTES_v1.5.16.md`, `HANDOFF/BASELINE_MANIFEST_v1516.json`
+- **기준선:** `HANDOFF/BASELINE_MANIFEST_v1516.json` (169 blob / 개발 트리 97파일). v1.5.13·v1.5.14·v1.5.15 매니페스트는 역사 기록으로 불변 유지.
+- **설치 관리자:** R13 유지 (AppVersion 1.5.16)
+- **CI 이력:**
+  - commit `474bda26` — **failure**. `v1516_spacing.test.cjs`가 엄격 띄어쓰기 결과를 `['sp']`로 단정했다. 엔진은 두 토큰을 각각 포함한 메시지를 모두 반환하는 것이 맞으므로 기대값을 `ALL`로 넓혔다. 구문 필터 자체는 바로 뒤 `exactOnly`·`phrase` 단정이 계속 검증한다.
+  - commit `42264ea4` — **failure**. 같은 단정, 같은 수정.
+  - `47484565074` (commit `929f8a2c`) — **success** (11/11). 20개 Node 회귀 스위트, Windows 설치·갱신 E2E, Chrome 수명주기 전건 통과. 기준선 169 blob PASS. artifact `Siman-Handoff-v1.5.16-Windows-CI` (702,986 bytes, id 15917009550).
+- **공개 발행 승인:** 사용자 지시에 따라 **정식 릴리스**로 발행하고 고정 배포 링크 `siman-beta` 자산도 v1.5.16으로 교체. main 불변.
+- **릴리스:** https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.16 (id 470075791, prerelease=false, 자산 5개)
+- **고정 링크 교체:** `siman-beta` (id 440039369) 기존 자산 6종 삭제 후 v1.5.16 자산 6종 업로드, 본문·제목을 v1.5.16으로 교체.
+- **익명 다운로드 검증:** `siman-beta` 4종 + `siman-v1.5.16` `SimanSetup.exe` 전건 SHA-256 일치.
+- **미완료:** 사용자 실제 Chrome에서 v1.5.16 설치 후 `setup.log`의 `BROWSER RELOADED:` 확인, 확장 ID·로컬 아카이브 보존 확인 / 실제 기록으로 순위·구문 일치 필터 품질 평가 / 블로그 게시
 
 ## SIMAN-V1515-SEARCH-PERF
 
