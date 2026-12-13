@@ -7,7 +7,7 @@ const applyParams=new URLSearchParams(location.search);
 // v1.5.15: the v1.5.14 one-shot URL shape stays valid. An installer that is
 // already on disk may still open the older URL after the files were replaced,
 // and the v1.5.14 regression suite pins that legacy handshake.
-const APPLY_VERSIONS=['1.5.14','1.5.15','1.5.16','1.5.17','1.5.18','1.5.19'];
+const APPLY_VERSIONS=['1.5.14','1.5.15','1.5.16','1.5.17','1.5.18','1.5.19','1.5.20'];
 if(applyParams.get('siman_auto_apply')==='1'){
  (async()=>{
   const version=String(applyParams.get('version')||'');

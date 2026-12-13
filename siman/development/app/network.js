@@ -58,7 +58,7 @@ function domList(){const records=[];if(provider!=='chatllm')return records;const
 async function scrollLists(){const regions=[...document.querySelectorAll('nav, aside, [role="navigation"], main, section, div')].filter(e=>{try{const s=getComputedStyle(e);return ['scroll','auto'].includes(s.overflowY)&&e.scrollHeight>e.clientHeight+100&&e.clientWidth>120}catch{return false}}).sort((a,b)=>a.clientWidth-b.clientWidth).slice(0,9);
  for(const el of regions){let start=el.scrollTop,prev=-1;el.scrollTop=0;for(let i=0;i<85;i++){if(el.scrollTop===prev)break;prev=el.scrollTop;el.scrollTop+=Math.max(200,el.clientHeight*.8);await new Promise(r=>setTimeout(r,45))}el.scrollTop=start}return domList()}
 async function replayListPages(template,{projectIds=[]}={}){
- const requestsToTry=[template],totalMax=12,recognized=new Set(),deadline=Date.now()+48000;
+ const requestsToTry=[template],totalMax=60,deadline=Date.now()+180000;
  // Reuse a project selector only if the site itself sent one in the observed request.
  if(projectIds.length){for(const id of projectIds.slice(0,300)){
   let u=new URL(template.url),body=template.body,changed=false;
@@ -68,15 +68,22 @@ async function replayListPages(template,{projectIds=[]}={}){
   if(changed)requestsToTry.push({...template,url:u.href,body});
  }}
  let count=0,errors=[],all=true;
- for(const base of requestsToTry){if(Date.now()>deadline){all=false;break}let current=base,lastSignature='',pages=0,rows=0;
-  while(pages++<totalMax){if(Date.now()>deadline){all=false;break}const response=await replay(current);count++;
+ for(const base of requestsToTry){if(Date.now()>deadline){all=false;break}
+  let current=base,pages=0,rows=0,total=0;const seen=new Set();
+  while(pages++<totalMax){if(Date.now()>deadline){all=false;break}
+   const response=await replay(current);count++;
    const list=enumerate(response,isConv);rows+=list.length;
-   const signature=list.slice(0,6).map(cid).join('|');if(signature===lastSignature)break;lastSignature=signature;
+   if(!list.length)break;
    const root=response?.result||response?.data||response;
+   total=Math.max(total,Number(root?.totalCount||root?.total||root?.count||0)||0);
+   const before=seen.size;for(const c of list)seen.add(cid(c));
+   // v1.5.20: comparing only the first few ids broke the loop as soon as the page
+   // size changed, because a larger page repeats the same leading rows.
+   if(seen.size===before)break;
    const nextCursor=root?.nextCursor||root?.next_cursor||root?.nextPageToken||root?.next_page_token||root?.pageInfo?.endCursor||'';
    let candidate=null;
    if(nextCursor){const u=new URL(current.url);const key=u.searchParams.has('nextPageToken')?'nextPageToken':u.searchParams.has('pageToken')?'pageToken':u.searchParams.has('cursor')?'cursor':root?.nextPageToken||root?.next_page_token?'pageToken':'cursor';u.searchParams.set(key,String(nextCursor));candidate={...current,url:u.href}}
-   else{const u=new URL(current.url);const offset=u.searchParams.get('offset');const page=u.searchParams.get('page');const limit=Number(u.searchParams.get('limit')||0);const total=Number(root?.totalCount||root?.total||root?.count||0);
+   else{const u=new URL(current.url);const offset=u.searchParams.get('offset');const page=u.searchParams.get('page');const limit=Number(u.searchParams.get('limit')||0);
     if(offset!=null&&list.length){u.searchParams.set('offset',String(Number(offset)+list.length));candidate={...current,url:u.href}}
     else if(page!=null&&list.length&&(root.has_more===true||root.hasMore===true||list.length>=limit)){u.searchParams.set('page',String(Number(page)+1));candidate={...current,url:u.href}}
     else if(limit>0&&limit<5000&&(root.has_more===true||root.hasMore===true||total>list.length||list.length>=limit)){u.searchParams.set('limit',String(Math.min(5000,Math.max(200,limit*3))));candidate={...current,url:u.href}}
@@ -85,6 +92,20 @@ async function replayListPages(template,{projectIds=[]}={}){
    if(pages===totalMax)all=false;
    current=candidate;
   }
+  // v1.5.20: some endpoints cap the page size and ignore a larger limit. When the
+  // server itself reports more rows than we have seen, probe offsets before giving up.
+  if(total>seen.size&&seen.size){let off=seen.size,guard=0;
+   while(guard++<totalMax&&Date.now()<deadline){
+    const u=new URL(base.url);u.searchParams.set('offset',String(off));
+    const response=await replay({...base,url:u.href});count++;
+    const list=enumerate(response,isConv);if(!list.length)break;
+    const before=seen.size;for(const c of list)seen.add(cid(c));
+    if(seen.size===before)break;
+    off+=list.length;
+    if(seen.size>=total)break;
+   }
+  }
+  if(total>seen.size)all=false;
  }
  return {requests:count,complete:all,conversations:lists.size,errors};
 }

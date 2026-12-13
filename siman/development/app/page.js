@@ -437,10 +437,14 @@ async function scanChatLLM(){
  progress('ChatLLM 목록 확인 · 추가 페이지 검사',0,entries.size,{details:'목록 '+entries.size+'건 · 요청 형식 '+net.templates('list').length+'종'});
  trace('CATALOG_SNAPSHOT','대기 '+Math.max(0,Math.ceil((Date.now()-waitStarted)/1000))+'초 · 수집 후보 '+entries.size+'건 · 목록 요청 '+net.templates('list').length+'종');
  // Reuse only list requests observed on the actual authenticated page; never invent invalid API parameters.
+ let listComplete=false,listAttempted=0,listFailed=0;
  for(const t of net.templates('list')){if(cancelled)break;
    progress('ChatLLM 추가 목록 수집',0,entries.size,{details:'웹페이지에서 확인된 목록 요청 재사용'});
-   try{const result=await net.replayListPages(t,{projectIds:snap.projects.map(p=>p.id)});add(net.snapshot().conversations);sources.add(new URL(t.url).pathname);trace('CATALOG_REPLAY','조회 '+result.requests+'회 · 누적 '+entries.size+'건')}
-   catch(e){if(e.status===429||e.ratePaused)throw e;issues.push(new URL(t.url).pathname+': '+e.message);trace('CATALOG_REPLAY_ERROR',e.message,'WARN')}}
+   try{const result=await net.replayListPages(t,{projectIds:snap.projects.map(p=>p.id)});add(net.snapshot().conversations);sources.add(new URL(t.url).pathname);listAttempted++;if(result.complete)listComplete=true;else listFailed++;trace('CATALOG_REPLAY','조회 '+result.requests+'회 · 누적 '+entries.size+'건 · 목록 완결 '+result.complete)}
+   catch(e){if(e.status===429||e.ratePaused)throw e;listFailed++;issues.push(new URL(t.url).pathname+': '+e.message);trace('CATALOG_REPLAY_ERROR',e.message,'WARN')}}
+ // v1.5.20: the account list is complete only when every observed list request was
+ // paginated to its end. One failed or truncated replay leaves it unproven.
+ listComplete=listAttempted>0&&listFailed===0;
  snap=net.snapshot();add(snap.conversations);
  if(entries.size<10){progress('ChatLLM 사이드바 추가 탐색',0,entries.size);try{add(await net.scrollLists());add(net.snapshot().conversations)}catch(e){issues.push('사이드바 탐색: '+e.message)}}
  if(!entries.size){const observed=net.templates('list').length;
@@ -463,13 +467,14 @@ async function scanChatLLM(){
    else{failed++;consecutiveEmpty++;await mark('chatllm',id,'failed','ChatLLM 조회 응답에 메시지 없음')}
   }catch(e){if(e.ratePaused||e.status===429){pausedError=e;await mark('chatllm',id,'retry','서버 요청 제한');break}if(e.cancelled){cancelled=true;break}failed++;consecutiveEmpty++;await mark('chatllm',id,'failed',e.message);emit('WARN',{text:'ChatLLM 원문 실패 ('+id+'): '+e.message})}
   processed++;progress('ChatLLM 원문 수집',processed,rows.length,totals());
-  if(consecutiveEmpty>=4){emit('WARN',{text:'ChatLLM 원문 조회 4회 연속 실패: 무의미한 추가 요청을 중단했습니다. 웹페이지의 실제 조회 경로 확인 필요.'});break}
+  if(consecutiveEmpty>=8){emit('WARN',{text:'ChatLLM 원문 조회 8회 연속 실패: 남은 '+(rows.length-processed)+'건을 보류로 남기고 중단했습니다. 웹페이지의 실제 조회 경로 확인 필요.'});const rest=rows.slice(processed).map(x=>x.id);if(rest.length)await markMany('chatllm',rest,'pending','상세 조회 중단');break}
  }
  if(issues.length)emit('WARN',{text:'ChatLLM 수집 경로 진단: '+issues.slice(0,5).join(' / ').slice(0,800)});
  progress(pausedError?'429 제한 · 재개 대기':'수집 종료',processed,rows.length,{...totals(),retryAt:pausedError?.retryAt||0});
- const listComplete=false; // Passive discovery alone cannot prove all projects/pages were enumerated.
- trace('CHATLLM_DETAIL_STATUS','원문 저장 성공 '+read+' · 상세 응답 완결 '+verified+' · 추가 페이지 필요 '+partial+' · 계정 목록 완결 미확인');
- return report(rows.length,read,skipped,failed,processed,false,{observedComplete:processed===rows.length&&!failed&&!pausedError&&!cancelled,listComplete,detailVerified:verified,detailPartial:partial,sourceCount:sources.size,paused:!!pausedError,cancelled,retryAt:pausedError?.retryAt||0});
+ // v1.5.20: list completeness is measured from the replay results, not assumed.
+ const detailComplete=processed===rows.length&&failed===0&&!pausedError&&!cancelled;
+ trace('CHATLLM_DETAIL_STATUS','원문 저장 성공 '+read+' · 상세 응답 완결 '+verified+' · 추가 페이지 필요 '+partial+' · 목록 완결 '+listComplete+' · 상세 완결 '+detailComplete);
+ return report(rows.length,read,skipped,failed,processed,listComplete&&detailComplete,{observedComplete:processed===rows.length&&!failed&&!pausedError&&!cancelled,listComplete,detailComplete,detailVerified:verified,detailPartial:partial,sourceCount:sources.size,paused:!!pausedError,cancelled,retryAt:pausedError?.retryAt||0});
 }
 async function run(options={}){if(running)return;running=true;cancelled=false;auth=null;lastRequestAt=0;let heartbeat=null;
  // v1.5.19: a resumed run inherits the pacing state the previous run ended with.

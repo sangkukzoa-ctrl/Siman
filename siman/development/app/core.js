@@ -5,7 +5,7 @@
    world, so this constant is the only version string both sides can read.
    chrome.runtime.getManifest() does not exist in the MAIN world: v1.5.17 read it
    there, always fell back to '0.0.0', and every bridge version check failed. */
-const BUILD_VERSION='1.5.19';
+const BUILD_VERSION='1.5.20';
 /* v1.5.19: a phrase hit is a conversation-level signal. v1.5.18 added 25 points to
    every matching row, so a conversation with five phrase rows outranked one whose
    sentence was actually intact. The bonus is now applied once per conversation. */
