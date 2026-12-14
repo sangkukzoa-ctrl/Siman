@@ -1,7 +1,7 @@
 /* v1.5.20 regression: the ChatLLM account list is measured instead of assumed, the
    page replay no longer stops when the page size changes, and a catalog entry can no
    longer claim a completion the archived record does not back. */
-const fs=require('fs'),path=require('path'),assert=require('assert');
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const root=path.resolve(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const app=f=>read(path.join('app',f));
@@ -69,9 +69,31 @@ ok('a stalled detail pass leaves the remainder pending instead of silent',()=>{
  assert.ok(pageSrc.includes("await markMany('chatllm',rest,'pending','상세 조회 중단')"),'the remainder is not parked as pending');
 });
 
-ok('a catalog entry cannot claim a completion the record does not back',()=>{
- assert.ok(storeSrc.includes("const rk=PREFIX+provider+':'+id,rec=(await store.get(rk))[rk]"),'the mark guard does not read the archived record');
- assert.ok(storeSrc.includes('if(rec&&rec.complete===true&&rec.messages?.length&&!rec.needsResync)return;'),'the guard still blocks every demotion');
+function storeBoot(){
+ const data={};
+ const chrome={storage:{local:{
+  get:async k=>{if(Array.isArray(k)){const o={};for(const x of k)if(x in data)o[x]=data[x];return o}if(typeof k==='string')return k in data?{[k]:data[k]}:{};return {...data}},
+  set:async o=>{Object.assign(data,o)},
+  remove:async k=>{for(const x of [].concat(k))delete data[x]},
+  getKeys:async()=>Object.keys(data)
+ }}};
+ const ctx={console,chrome,setTimeout,clearTimeout,Promise,Date,JSON,Math,String,Number,Array,Object,Error,RegExp,Map,Set};
+ ctx.globalThis=ctx;
+ vm.createContext(ctx);
+ vm.runInContext(coreSrc,ctx);
+ vm.runInContext(storeSrc,ctx);
+ return ctx.SimanStore;
+}
+
+ok('a catalog claim is demoted only when the archived record contradicts it',async()=>{
+ const S=storeBoot();
+ await S.mark('chatllm','z1','complete');
+ await S.mark('chatllm','z1','partial');
+ let cat=(await S.getCatalogs()).chatllm;
+ assert.strictEqual(cat.z1.status,'complete','a claim with no stored record must not be demoted');
+ await S.save({provider:'chatllm',id:'z1',title:'t',source:'chatllm-api',complete:false,messages:[{role:'user',text:'A',index:0}]});
+ cat=(await S.getCatalogs()).chatllm;
+ assert.strictEqual(cat.z1.status,'partial','a partial record must demote the claim');
 });
 
 ok('the apply path accepts the v1.5.20 runner',()=>{

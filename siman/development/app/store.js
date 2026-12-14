@@ -67,10 +67,13 @@ async function getCatalogs(){const ids=Object.keys(SimanCore.PROVIDERS),keys=ids
 async function discover(provider,entries){if(!SimanCore.PROVIDERS[provider])return 0;const k=CATALOG+provider,dict=(await store.get(k))[k]||{};let n=0;for(const x of entries){if(!x||!x.id)continue;const id=String(x.id),old=dict[id]||{};dict[id]={...old,title:String(x.title||old.title||''),projectName:String(x.projectName||old.projectName||''),status:old.status||'pending',discoveredAt:old.discoveredAt||new Date().toISOString()};n++}await store.set({[k]:dict});return n}
 async function mark(provider,id,status,reason='',title='',projectName=''){if(!SimanCore.PROVIDERS[provider]||!id)return;const k=CATALOG+provider,d=(await store.get(k))[k]||{},old=d[String(id)]||{};
  if(old.status==='complete'&&status!=='complete'&&reason!=='resync'){
-  // v1.5.20: a catalog entry can claim completion while the archived record is
-  // missing or partial. Keep the claim only when the record itself still backs it.
+  // v1.5.20: a catalog entry can claim completion while the archived record is only
+  // a partial slice. Demote only when a stored record actually contradicts the claim;
+  // with no record there is nothing to contradict it, so the v1.5.17 rule (only a
+  // re-sync demotes a verified completion) still holds.
   const rk=PREFIX+provider+':'+id,rec=(await store.get(rk))[rk];
-  if(rec&&rec.complete===true&&rec.messages?.length&&!rec.needsResync)return;
+  const backed=!rec||(rec.complete===true&&!!rec.messages?.length&&!rec.needsResync);
+  if(backed)return;
  }
  d[String(id)]={...old,title:title||old.title||'',projectName:projectName||old.projectName||'',status,reason:String(reason||''),updatedAt:new Date().toISOString()};await store.set({[k]:d})}
 async function markMany(provider,ids,status,reason=''){if(!ids.length||!SimanCore.PROVIDERS[provider])return;const k=CATALOG+provider,d=(await store.get(k))[k]||{};for(const id of ids){const old=d[String(id)]||{};if(old.status==='complete'&&status!=='complete'&&reason!=='resync')continue;d[String(id)]={...old,status,reason:String(reason||''),updatedAt:new Date().toISOString()}}await store.set({[k]:d})}
