@@ -2,9 +2,9 @@
   "schema_version": 1,
   "repository": "sangkukzoa-ctrl/Siman",
   "main_snapshot": "b857db93b75576bcd435250b6875cb09b8af6ab7",
-  "release_ci_commit": "a106eca00c3dae5362f327f3176190f3d06b7eed",
-  "siman_tree": "1005e7f752aab4df5d4035484db9da70f5833ab3",
-  "development_tree": "dba4a75cb430f736ac50dcecad502a60b6724c5e",
+  "release_ci_commit": "fbdacdda2676466d3cad365d2efb17ee712feb1d",
+  "siman_tree": "ee0b251dfec9cf65eefeb83b1ac7639e069a4f91",
+  "development_tree": "de20b34d7d4308bc12480823994be97b526d0d68",
   "purpose": "Immutable v1.5.20 handoff snapshot. Files are exact Git blobs of this branch; prior workflows are inert reference copies. This manifest is not a release checksum list. release_ci_commit records the branch HEAD the baseline was generated from (the baseline commit is its child). The v1.5.13 through v1.5.19 records are kept unchanged as history.",
   "files": [
     {
@@ -466,8 +466,8 @@
     },
     {
       "path": "siman/development/app/store.js",
-      "git_blob_sha": "d2c44f8b031d0318cfb4a6227a765fb7d825354f",
-      "bytes": 10187
+      "git_blob_sha": "6d642fb3454d33e5465419f329dc20ebb43b9248",
+      "bytes": 10363
     },
     {
       "path": "siman/development/app/style.css",
@@ -671,8 +671,8 @@
     },
     {
       "path": "siman/development/tests/v1519_version.test.cjs",
-      "git_blob_sha": "ebfd79b83fe282e3bfcdee194b179f63a9d6b2d3",
-      "bytes": 6947
+      "git_blob_sha": "f27ff7e31d8aa81bdb1874482141a7b028f0c31b",
+      "bytes": 6863
     },
     {
       "path": "siman/development/tests/v154_regressions.test.cjs",
@@ -911,8 +911,8 @@
     },
     {
       "path": "siman/development/tests/v1520_version.test.cjs",
-      "git_blob_sha": "71eef37546ae44641bfe4c0a36334b2d6431da41",
-      "bytes": 5482
+      "git_blob_sha": "4ad94d878e263cdb643822f7a0482f3676bd4192",
+      "bytes": 6368
     }
   ]
 }
