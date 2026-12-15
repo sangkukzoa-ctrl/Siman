@@ -24,14 +24,12 @@ ok('core.js exposes the single build identity',()=>{
  const m=coreSrc.match(/const BUILD_VERSION='([^']+)'/);
  assert.ok(m,'BUILD_VERSION constant missing');
  assert.strictEqual(m[1],manifest.version);
- assert.strictEqual(m[1],'1.5.19');
  assert.ok(/G\.SimanCore=\{BUILD_VERSION,/.test(coreSrc),'BUILD_VERSION is not exported');
 });
 
 ok('every version label agrees with the manifest',()=>{
  assert.ok(htmlSrc.includes('v'+manifest.version),'options page label drifted');
  assert.ok(csSrc.includes('AppVersion = "'+manifest.version+'"'),'installer version drifted');
- assert.strictEqual(manifest.version,'1.5.19');
 });
 
 ok('the bridge tag stays at v1518 for installed profiles',()=>{

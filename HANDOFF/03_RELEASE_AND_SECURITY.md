@@ -1,5 +1,7 @@
 # 배포·설치·데이터 보존
 
+> **2026-12-16 갱신:** 저장소는 `sangkukzoa-ctrl/Siman`으로 이전했다. 아래 본문은 이관 당시(2026-11-28) 기록이며, 현행 버전·승인 범위는 `HANDOFF/STATE.json`과 `HANDOFF/TASKS.md`가 우선한다. 구 저장소 CI 런 번호는 기록으로만 남긴다(그 런들은 이전 저장소에 있었고 이 저장소에는 없다).
+
 ## 공개 배포 기준 (변경 금지)
 최신 v1.5.13, installer R11. 현재 버전별 및 고정 릴리스의 EXE, Windows ZIP, source ZIP, Webstore ZIP digest가 동일.
 - 고정 페이지 https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta

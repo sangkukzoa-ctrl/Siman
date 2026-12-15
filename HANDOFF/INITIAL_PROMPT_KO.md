@@ -1,5 +1,7 @@
 # Chat LLM 최초 입력용 지시문
 
+> **2026-12-16 갱신:** 저장소는 `sangkukzoa-ctrl/Siman`으로 이전했다. 아래 본문은 이관 당시(2026-11-28) 기록이며, 현행 버전·승인 범위는 `HANDOFF/STATE.json`과 `HANDOFF/TASKS.md`가 우선한다. 구 저장소 CI 런 번호는 기록으로만 남긴다(그 런들은 이전 저장소에 있었고 이 저장소에는 없다).
+
 아래는 ChatGPT에서 1차·2차·3차에 걸쳐 개발한 PC 유틸리티 심안(心眼) / Siman(개발자 2bornot)의 실제 인수인계 환경이다.
 
 https://github.com/sangkukzoa-ctrl/Siman/tree/siman-handoff/2026-11-28

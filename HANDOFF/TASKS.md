@@ -1,8 +1,33 @@
-# TASKS — 2026-12-12
+# TASKS — 2026-12-16
 
 ## 승인된 활성 개발
 
-없음. v1.5.18이 정식 릴리스로 발행되고 고정 배포 링크까지 v1.5.18로 교체되어, 승인된 활성 개발 과제는 모두 종료됐다. 남은 것은 사용자 실기 확인이다.
+없음. v1.5.20이 정식 릴리스로 발행되고 고정 배포 링크까지 v1.5.20으로 교체되어, 승인된 활성 개발 과제는 모두 종료됐다. 남은 것은 사용자 실기 확인과 블로그 고정 링크 갱신이다.
+
+## 이번 과제
+
+**SIMAN-V1520-COLLECTOR-COMPLETENESS** — 완료·발행됨 (2026-12-16)
+
+- **사용자 요청:** v1.5.19 실사용에서 남은 ChatLLM 수집 미완결(301건 고착)과, 저장된 원문을 읽는 중 검색이 0건으로 나오던 문제. 더불어 배포 문서가 아직 구 저장소 주소를 가리키는 문제.
+- **승인 범위:** 수집·저장·검색 계층, 배포 문서 세 종, CI 체크섬 단계, 기준선, 릴리스 노트. 확장 ID·설치 경로·고정 배포 주소·저장 데이터는 변경 금지.
+- **수용 기준:** 목록 완결이 추정이 아니라 관찰 결과로 계산됨 / 페이지 크기가 바뀌어도 조기 종료하지 않음 / 수집 한도 확대 / 페이지 상한에서 offset 재시도 / 상세 중단을 보류로 남김 / 완료 표시가 실제 보관 기록과 어긋나지 않음 / 배포 문서의 구 주소 0건 / 체크섬 목록에 존재하지 않는 파일 0건 / CI 24개 스위트 및 버전 일치 검사 통과
+- **브랜치:** `siman-v1520/2026-12-13` (분기 기준 `b857db93b7`)
+- **코드 commit:** `df26379a92de` / **테스트 commit:** `a106eca00c3d` / **기준선 commit:** `7489b838359b`
+- **링크 수정 commit:** `6cd429856163` — `README_INSTALL_BETA.txt`(3,920→3,919), `BLOGGER_INSTRUCTIONS.txt`(1,342→1,341), `BLOG_UPDATE_COPY.txt`(3,440→3,438). 세 파일 모두 `sangkukzoa-ctrl/assets` 0건, `sangkukzoa-ctrl/Siman` 1·1·2건.
+- **체크섬 수정 commit:** `e2550095586e302ad05f24dc6de579af8307cd26` — 워크플로가 `dist/` 전체를 훑어 E2E 픽스처 `Siman_v1.5.13_WEBSTORE.zip`을 체크섬 목록에 끌어들이던 문제를 고쳤다. 배포할 네 개를 명시하고, 하나라도 없으면 단계가 실패한다.
+- **기준선:** `HANDOFF/BASELINE_MANIFEST_v1520.json` — 177항목(`siman/**` 155 + `HANDOFF/production_workflows/**` 22). `STATE.json`·`TASKS.md`·루트 `README.md`는 매니페스트 밖이라 기준선을 깨지 않고 갱신할 수 있다.
+- **CI run:** `49619031561` — **success** (2026-12-15T18:46:38Z 시작, 73초, 전 단계 success)
+  - 기준선 PASS 177 exact Git blobs / 24개 스위트 PASS / 버전 일치 게이트 PASS / EXE 컴파일·최초 설치·제자리 갱신·사용자 파일 보존·반복 갱신 / Chrome for Testing 159.0.8154.59 설치, 확장 ID `aoiihfkacidmiggdebbfmbehnjodlian` 동일 ACK / artifact `Siman-Handoff-v1.5.20-Windows-CI` (744,265 bytes, id 16917666822)
+  - 로그 552줄 전수 확인. 73초는 단계를 건너뛴 것이 아니라 러너가 빠른 것이었다. 각 단계마다 실제 출력이 남아 있다.
+- **산출물 검증:** artifact zip sha256 `f67d3ab5696215f7…`, 744,265 bytes. `HANDOFF-CANDIDATE-SHA256.txt`가 정확히 네 줄이고 유령 항목이 사라졌으며, 네 줄 모두 실제 파일과 일치. ZIP 내부 `SimanSetup.exe`는 바깥 EXE와 바이트 동일. 패키징된 `README_INSTALL_BETA.txt`는 3,919 bytes, 구 주소 0건. WEBSTORE는 38항목·manifest 1.5.20·`key` 없음, SOURCE는 105항목에 `tests/`·`installer/` 포함.
+- **공개 발행:** 완료 (2026-12-16)
+  - 정식 릴리스 `siman-v1.5.20` — release id `483720577`, prerelease 아님, 태그 대상 `e2550095586e`
+  - 고정 링크 `siman-beta` — release id `480049103`, 자산 6종을 한 쌍씩 삭제·재업로드, 제목 `(v1.5.20)`으로 갱신. 태그는 종전과 같이 그대로 둔다.
+  - 자산: `SimanSetup.exe` `1b2c238d…`(206,336), `Siman-Windows.zip` `2424f768…`(186,659), `Siman_SOURCE.zip` `7db0fd3f…`(281,675), `Siman_WEBSTORE.zip` `860e3c8b…`(127,153), `SHA256SUMS-LATEST.txt`(333), `BETA_RELEASE_NOTES.md`(4,496)
+  - 고정 링크에서 익명 다운로드해 네 자산 전건 크기·해시 일치 확인
+- **발행 전 발견·수정 3건:** ① `README_INSTALL_BETA.txt`가 아직 구 주소를 가리켜, 그대로 발행하면 설치 안내문이 죽은 주소를 안내하는 릴리스가 나갈 뻔했다. ② 체크섬 목록의 유령 항목. ③ `siman-beta` 제목이 v1.5.18인데 자산은 v1.5.19였던 불일치 — v1.5.19로 자산만 갈아끼울 때 제목을 안 고친 흔적이다.
+- **실기 확인 대기:** 설치 후 `setup.log`의 `BROWSER RELOADED:` ACK, 확장 ID 연속성, 로컬 아카이브 보존, ChatLLM 목록 완결 표시가 실제로 완결을 반영하는지.
+- **다음 후보:** ChatGPT 429 백오프, 결과 상한 100건 미표시, 정확 일치 기본값.
 
 ## 이전 과제
 
@@ -21,7 +46,7 @@
 - **CI 실패 2건과 원인:** `48823346678`(`6aeee4d2`)과 `48823498190`(`8dd34ca6`) 모두 4단계 버전 일치 검사에서 실패. 게이트가 원문을 그대로 세는데 `search.js` 245번 줄 주석 `// v1.5.18: chrome.tabs.reload() resolves before the new document exists...`가 두 번째 호출로 잡혔다. 실제 호출부는 253번 줄 한 곳뿐이다.
 - **수정 내용:** 게이트를 주석 인식형으로 바꿨다. `/* */` 블록을 먼저 제거하고 `//`로 시작하는 줄은 세지 않는다. `page.js`의 `getManifest().version` 검사에도 같은 처리를 넣었다. 바뀐 파일은 CI 워크플로우 하나(23,424 → 23,667바이트)이고 소스는 한 바이트도 건드리지 않아 173 blob 기준선이 그대로 유효하다.
 - **CI run:** `48843669169` — **success** (전 단계)
-  - 이관 전 실행 48843669169(기록 삭제됨)
+  - CI run 48843669169 (구 저장소 기록)
   - 기준선 PASS 173 exact Git blobs / 22개 스위트 PASS / 버전 일치 게이트 PASS / EXE 컴파일·최초 설치·제자리 갱신·사용자 파일 보존·반복 갱신(확장 파일 39개) / Chrome for Testing v1.5.13→v1.5.18 동일 ID 백그라운드 ACK / artifact `Siman-Handoff-v1.5.18-Windows-CI` (726,917 bytes, id 16555600354)
 - **로그 접근 교훈:** 이전에 401이 났던 것은 토큰 권한이 아니라 리다이렉트 처리였다. `actions/runs/{id}/logs`를 `allow_redirects=False`로 받아 302의 `Location`을 인증 헤더 없이 다시 요청하면 로그 ZIP이 내려온다.
 - **공개 발행:** 완료 (2026-12-12)
@@ -47,7 +72,7 @@
 - **기준선:** `HANDOFF/BASELINE_MANIFEST_v1517.json` — v1.5.17 커밋 트리에서 생성. 171 blob / 개발 트리 `30200778`. v1.5.13~v1.5.16 기록은 그대로 보존.
 - **마지막 commit:** `768c4c11111787c535715a71e8337b096a9793ca` (README 수정 `92b3e5b7`, 매니페스트 재생성 `768c4c11`; 그 이전 코드 `c8725f75`, 기준선 `e9f17cd5`, 상태 기록 `a9a1469a`)
 - **CI run:** `47612028615` — **success** (2026-12-06T05:13:38Z, 11단계 전건 success)
-  - 이관 전 실행 47612028615(기록 삭제됨)
+  - CI run 47612028615 (구 저장소 기록)
   - 기준선 PASS 171 exact Git blobs / 21개 스위트 PASS / EXE 컴파일·최초 설치·제자리 갱신·사용자 파일 보존·반복 갱신(확장 파일 39개) / Chrome for Testing v1.5.13→v1.5.17 동일 ID 백그라운드 ACK / 후보 artifact만, 발행 없음
 - **직전 실패 2건과 원인:** `47547469011`은 첫 코드 커밋에 기준선 매니페스트가 없어 1단계에서 실패(예상된 실패). `47547526920`은 `v155_archive_integrity` 회귀 — 부분 캡처가 검증된 완료 기록을 강등했다.
 - **최종 수정 내용:** ① `store.js merge()` — 낮은 등급 출처(visited-dom) 또는 스스로 부분임을 밝힌 캡처는 기대 메시지 수로 검증된 완료 기록을 강등하지 못한다. 이런 캡처는 `needsResync`를 세우지 않고 무시한다. ② `expected` 계산과 재수집 해제는 같은 등급 이상의 캡처만 반영한다. ③ `v1514_deepseek_web`·`v1514_grok_web` — 기대 버전을 `manifest.json`에서 읽고 `chrome.runtime.getManifest` 스텁을 넣어, 하드코딩 `1.5.15` 대신 page.js의 버전 계약을 검증한다.
@@ -55,7 +80,7 @@
 - **발행 전 발견·수정:** CI 산출물 `Siman-Handoff-Windows.zip` 안의 `README_INSTALL_BETA.txt`가 아직 "심안(心眼) v1.5.15 Beta"로 시작하고 본문에도 v1.5.15·Beta 표기가 남아 있었다. CI가 `source/README_INSTALL_BETA.txt`를 그대로 복사하기 때문에 코드만 고쳐서는 따라오지 않는 파일이다. 제목에서 버전·Beta 표기를 빼고 "새 코드가 자동 덮어써집니다", "공개판, 무료 배포"로 정리했다. 버전 숫자를 다시 박지 않아 같은 지연이 재발할 여지를 없앴다. 파일명은 CI 경로와 ZIP 레이아웃이 참조하므로 유지했다.
 - **중간 실패 1건(예상된 실패):** `47640617252` (`92b3e5b7`) — README만 고치고 기준선 매니페스트를 아직 재생성하지 않은 커밋이라 3단계 기준선 검증에서 멈췄다. 매니페스트를 맞춘 `768c4c11`에서 전건 통과했다. 이 실패는 설계대로 동작한 것이며 코드 결함이 아니다.
 - **재검증 CI run:** `47640650354` — **success** (11단계 전건, 21개 스위트 PASS, 171 blob 기준선 PASS)
-  - 이관 전 실행 47640650354(기록 삭제됨)
+  - CI run 47640650354 (구 저장소 기록)
   - 산출물 재다운로드 후 `HANDOFF-CANDIDATE-SHA256.txt` 5줄과 실제 파일 해시 전건 일치 확인. ZIP 내 README에서 `1.5.15` 0회·`Beta` 0회 확인.
 - **공개 발행:** 완료 (2026-12-06)
   - 정식 릴리스 `siman-v1.5.17` — release id `471155575`, prerelease 아님, 대상 커밋 `768c4c11`
@@ -134,7 +159,7 @@
 - **기준선:** `HANDOFF/BASELINE_MANIFEST_v1514.json` (161 blob / 개발 트리 89파일). v1.5.13 매니페스트는 역사 기록으로 불변 유지.
 - **로컬 검증:** Node v24.22.1 — CI 16개 스위트 16/16 PASS, 앱 JS 19개 `node --check` 전건 PASS, `verify_baseline.py --manifest` PASS 161 blobs
 - **CI run:** `46935213018` — **success** (2026-12-02T17:58:40Z 시작, 11단계 전건 success)
-  - 이관 전 실행 46935213018(기록 삭제됨)
+  - CI run 46935213018 (구 저장소 기록)
   - commit `d1ce11f332b71e1f579ad8d3540554c726aa1971`, artifact `Siman-Handoff-v1.5.14-Windows-CI` (663,063 bytes)
   - 기준선 PASS 161 exact Git blobs / 16 스위트 PASS / EXE 컴파일·최초 설치·제자리 갱신·사용자 파일 보존·반복 갱신(확장 파일 37개) / Chrome for Testing v1.5.13→v1.5.14 동일 ID 백그라운드 ACK / 후보 artifact만, 발행 없음
 - **실제 Chrome·Edge·실계정 검증:** 미완료
