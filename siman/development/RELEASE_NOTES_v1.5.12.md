@@ -29,4 +29,4 @@
 - 종전 회귀 테스트, Windows EXE 신규/제자리 업그레이드, 실제 Chrome 동일 확장 ID·업데이트 ACK E2E.
 - 실사용 Grok 로그인 여부 및 일부 Gemini 웹 응답 형태는 사용자 계정 후속 로그 확인 대상.
 
-고정 Beta: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+고정 Beta: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta

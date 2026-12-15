@@ -14,10 +14,10 @@
 기존 Chrome/Edge 심안 확장프로그램 자동 재로드를 시도하며, 갱신 확인 ACK가 도착해야 완료로 표시합니다.
 
 ■ 고정 다운로드 주소 (새 버전이 나와도 변경되지 않음)
-https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
 
 고정 ZIP 주소
-https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/Siman-Windows.zip
+https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/Siman-Windows.zip
 
 ■ v1.5.15 변경: 검색이 훨씬 가벼워졌습니다
 

@@ -38,7 +38,7 @@ Gemini는 로그인된 공식 웹의 계정 수집을 지원하며, 고급 메�
 ChatGPT 429 이후에는 심안 검색창과 ChatGPT 탭을 열어두면 제한 해제 후 로컬 목록에서 남은 원문을 자동 재개합니다. 429 반복으로 완료까지 시간이 걸릴 수 있습니다.
 
 [배포 / 보안]
-공개판, 무료 배포, 공식 GitHub: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+공개판, 무료 배포, 공식 GitHub: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
 Windows 서명 및 Chrome Web Store 정식 게시 전으로 브라우저 개발자 모드가 필요합니다.
 
 [새로운 설치 적용 경로]

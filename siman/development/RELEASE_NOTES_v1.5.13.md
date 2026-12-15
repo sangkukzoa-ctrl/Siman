@@ -19,7 +19,7 @@
 - **검증:** 기존 Node 테스트 + 직접 백그라운드 ACK 테스트 + Windows EXE 실빌드 및 크롬 이전 버전에서의 실제 동일 ID 갱신 E2E; 배포 완료 여부는 GitHub CI 결과를 따른다.
 
 ## 고정 Beta
-https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
 
 ## 정확한 검증 범위
 - Windows CI는 테스트용 Chrome 개발자 모드 ON / 압축해제 확장으로 검증하며, 사용자의 실제 Chrome 비활성화 상태 및 이전 확장 저장소 내용은 원격으로 열람하지 않음.

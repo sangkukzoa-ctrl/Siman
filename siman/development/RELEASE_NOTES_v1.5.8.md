@@ -22,5 +22,5 @@
 - Chrome for Testing 실 브라우저에서 v1.5.7 설치본 → v1.5.8 코드 덮어쓰기 → 새 확장프로그램 실행 → 설치 관리자 완료 신호를 검증하는 자동 통합 테스트를 추가했습니다. 통합 테스트가 통과한 경우에만 고정 Beta에 배포됩니다.
 - Edge 사용자 실환경 및 브라우저 비표준 프로필은 계속 실사용 로그로 검증합니다.
 
-고정 배포: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+고정 배포: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
 Windows 서명 및 Chrome Web Store 게시 전 무료 Beta입니다.

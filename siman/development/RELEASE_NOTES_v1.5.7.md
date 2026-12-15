@@ -14,5 +14,5 @@
 
 ## 개발 검증
 - CI에서는 설치 실행, 기존 버전 위에 덮어쓰기, 같은 설치 경로 유지, 관리 대상의 오래된 코드 제거, 사용자가 보관한 파일 유지, 롤백 구문 및 버전 정합성 검사, 7개 기존 Node 회귀 검사 및 Windows EXE 생성 검증을 수행합니다.
-- 파일 자동 배포: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+- 파일 자동 배포: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
 - 코드 서명 및 Chrome Web Store 정식 등록은 별도 과제입니다.

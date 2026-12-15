@@ -17,12 +17,12 @@
 6. `.github/workflows/siman-v1512-release.yml`은 workflow_dispatch 전용 동결. `.github/workflows/siman-v1513-release.yml`이 최신 Windows EXE/Chrome E2E 및 릴리스 자동 게시. `.github/workflows/siman-public-download-check.yml`는 성공 시 새 v1513 공개 다운로드 SHA256 검사.
 
 ## 검증 결과 및 사용자에게 전달할 파일
-- **GitHub Actions Windows 빌드 성공**: https://github.com/sangkukzoa-ctrl/assets/actions/runs/43439284243
+- **GitHub Actions Windows 빌드 성공**: 이관 전 실행 43439284243(기록 삭제됨)
 - 실제 v1.5.12 압축 해제 Chrome for Testing Dev Mode ON → v1.5.13 설치 EXE로 동일 확장 ID 자동 적용, 새 background ACK, 파일 제자리 갱신, 사용자 파일 원형 보존 모두 성공. 단 Chrome 사용자의 개별 확장 비활성화 상황/Edge는 별도 실측 대상.
-- 공개 버전: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.13
-- **고정 Beta**: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
-- **고정 EXE**: https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/SimanSetup.exe
-- 고정 ZIP: https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/Siman-Windows.zip
+- 공개 버전: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.13
+- **고정 Beta**: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
+- **고정 EXE**: https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/SimanSetup.exe
+- 고정 ZIP: https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/Siman-Windows.zip
 - 소스 ZIP·WEBSTORE ZIP·SHA256SUMS.txt는 v1.5.13 릴리스에 포함. `siman/development/RELEASE_NOTES_v1.5.13.md` 및 블로그 TXT 갱신.
 - 미래 후속 핵심: 사용자 실제 v1.5.13의 Chrome 설치 ACK 및 `setup.log` 로컬 archived records 수치 대조, Chrome 새 오류 카드 예외 문구 수집, ChatGPT 183/644 vs 이전 532/647 저장소·확장 ID 변화 분석, Claude 503 재시도 효과 확인, Grok 401 로그인 상태 사용자 선택. **사용자에게 기존 확장 삭제/재등록/백업·복원부터 요구하지 말 것**.
 
@@ -52,14 +52,14 @@
 
 ## 추가 회귀/릴리스 증거
 
-- **Windows 빌드 성공:** https://github.com/sangkukzoa-ctrl/assets/actions/runs/43211548182
+- **Windows 빌드 성공:** 이관 전 실행 43211548182(기록 삭제됨)
 - Node 회귀 **총 14종**. 새 `v1512_grok_auth.test.cjs` (401 vs 빈 200), `v1512_gemini_web.test.cjs` (다음 페이지·빈 프레임 재시도), `v1512_chatgpt_resume.test.cjs` (로컬 목록 재개·중복 목록 조회 없음), `v1512_chrome_lifecycle.test.cjs` (만료된 content 스크립트 종료) 통과. 기존 Grok·Gemini·DeepSeek 및 데이터·429 테스트 유지.
 - Windows EXE 실제 설치 및 v1.5.11→v1.5.12 제자리 갱신·사용자 파일 보존·반복 설치/롤백, Chrome for Testing 압축해제 확장 버전 변경, 동일 ID·백그라운드 ACK 모두 성공.
-- 버전별 릴리스: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.12
-- 블로그 고정 Beta: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
-- 고정 EXE: https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/SimanSetup.exe
-- 고정 ZIP: https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/Siman-Windows.zip
-- 공개 다운로드/해시 검증 성공: https://github.com/sangkukzoa-ctrl/assets/actions/runs/43211759908
+- 버전별 릴리스: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.12
+- 블로그 고정 Beta: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
+- 고정 EXE: https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/SimanSetup.exe
+- 고정 ZIP: https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/Siman-Windows.zip
+- 공개 다운로드/해시 검증 성공: 이관 전 실행 43211759908(기록 삭제됨)
 - 이전 v1511 출시는 workflow_dispatch 전용으로 동결, 새 `.github/workflows/siman-v1512-release.yml`이 최신 배포 담당.
 - `siman/development/RELEASE_NOTES_v1.5.12.md` 생성. 네이버 블로그용 TXT·Windows 설치 안내 업데이트.
 
@@ -95,11 +95,11 @@
 
 ## 실제 빌드 / 배포 확인
 
-- **Windows CI SUCCESS:** https://github.com/sangkukzoa-ctrl/assets/actions/runs/43200664060 — Node 11종 회귀, Windows EXE 컴파일 및 실제 설치·업데이트·반복 실행, Chrome for Testing 실제 v1.5.10→v1.5.11 동일 ID 자동 갱신·ACK, GitHub 릴리스 업로드까지 성공.
-- 개별 v1.5.11 배포 https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.11
-- 고정 Beta https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
-- 고정 EXE https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/SimanSetup.exe
-- 고정 ZIP https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/Siman-Windows.zip
+- **Windows CI SUCCESS:** 이관 전 실행 43200664060(기록 삭제됨) — Node 11종 회귀, Windows EXE 컴파일 및 실제 설치·업데이트·반복 실행, Chrome for Testing 실제 v1.5.10→v1.5.11 동일 ID 자동 갱신·ACK, GitHub 릴리스 업로드까지 성공.
+- 개별 v1.5.11 배포 https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.11
+- 고정 Beta https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
+- 고정 EXE https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/SimanSetup.exe
+- 고정 ZIP https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/Siman-Windows.zip
 - v1.5.10 배포 workflow는 수동 실행 전용으로 격하해 구버전이 고정 Beta를 다시 덮지 않도록 구성.
 - 공개 다운로드 검증 `.github/workflows/siman-public-download-check.yml`에 v1.5.11 workflow_run 추가.
 
@@ -135,14 +135,14 @@
 
 ## 빌드·배포 실적
 
-- **최종 Windows CI 성공 (ChatLLM 상태 수정 포함):** https://github.com/sangkukzoa-ctrl/assets/actions/runs/43191539832
-- 고정 Beta 공개 다운로드·SHA-256 검사 성공: https://github.com/sangkukzoa-ctrl/assets/actions/runs/43192089866
+- **최종 Windows CI 성공 (ChatLLM 상태 수정 포함):** 이관 전 실행 43191539832(기록 삭제됨)
+- 고정 Beta 공개 다운로드·SHA-256 검사 성공: 이관 전 실행 43192089866(기록 삭제됨)
 - Node 회귀 **10종 통과**, Windows EXE 실제 신규 설치·제자리 덮어쓰기·반복 실행/사용자 파일 보존 검사 통과.
 - Chrome for Testing에서 이전 **v1.5.9 → v1.5.10** 자동 갱신, 동일 확장 ID 유지·실제 백그라운드 ACK 검증 성공.
-- 최신 버전 릴리스 https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.10
-- **고정 Beta** https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
-- 고정 EXE https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/SimanSetup.exe
-- 고정 Windows ZIP https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/Siman-Windows.zip
+- 최신 버전 릴리스 https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.10
+- **고정 Beta** https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
+- 고정 EXE https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/SimanSetup.exe
+- 고정 Windows ZIP https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/Siman-Windows.zip
 - 새 워크플로 `.github/workflows/siman-v1510-release.yml`; 과거 v159는 수동 전용. 공개 다운로드 체크 워크플로에 v1510 트리거 추가.
 - `RELEASE_NOTES_v1.5.10.md`, `v1510_gemini_web.test.cjs`, `v1510_stall_recovery.test.cjs`, `v1510_deepseek_web.test.cjs`, `v1510_autoapply.test.cjs` 추가.
 
@@ -165,9 +165,9 @@
 - 추가 변경: `page.js` 인증된 DeepSeek 웹 원문 수집, `search.js` 전체 일괄/단독 버튼·연결·진단, `manifest.json` MAIN 세계에 전용 읽기 모듈 등록, `core.js` 원본 URL, `store.js` 구조화된 DeepSeek 원문 우선 병합, `search.html` 안내, 설치 관리자 버전 v1.5.9/R7.
 - DeepSeek 세션의 재생성/편집 분기는 `current_message_id` → `parent_id` 따라 활성 분기만 검색. 로그인 토큰은 공식 웹 MAIN 컨텍스트의 같은 출처 인증 요청에만 쓰며 원문 저장소/진단 로그/GitHub로 전송하지 않음. 별도 권한 증가는 없음.
 - ChatLLM 완료 판정: 발견된 모든 세션의 원문이 처리된 상태를 `observedComplete`로 분리. 전계정 페이지 완결은 여전히 미확인. ChatGPT HTTP 429 중단/쿨다운/원문 보존은 그대로 유지.
-- **Windows CI 성공:** https://github.com/sangkukzoa-ctrl/assets/actions/runs/43171062601 — Node 9종, Windows EXE 컴파일 및 반복 설치, v1.5.8 Chrome에서 v1.5.9 동일 ID 자동 갱신 및 ACK, 고정 Beta 게시까지 성공.
-- 개별 릴리스: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.9
-- 영구 다운로드: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+- **Windows CI 성공:** 이관 전 실행 43171062601(기록 삭제됨) — Node 9종, Windows EXE 컴파일 및 반복 설치, v1.5.8 Chrome에서 v1.5.9 동일 ID 자동 갱신 및 ACK, 고정 Beta 게시까지 성공.
+- 개별 릴리스: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.9
+- 영구 다운로드: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
 - 이전 v1.5.8 자동 게시 workflow는 수동 전용. v1.5.9 workflow가 현재 최신 배포를 담당. 공개 다운로드 검사 workflow는 v1.5.9 성공 실행 후에도 검증하도록 확장.
 
 ### 다음 검증 대상
@@ -186,12 +186,12 @@
 ## 공개 및 검증 완료
 
 - **v1.5.8 Beta 공개 완료.** Chrome for Testing의 v1.5.7 압축해제 확장프로그램을 등록하고 실행 중인 상태에서 같은 경로 덮어쓰기→기존 ID 재로드→새 백그라운드 ACK 확인 **실제 E2E 통과**.
-- 통과 run: https://github.com/sangkukzoa-ctrl/assets/actions/runs/43166165509 (결론 success)
+- 통과 run: 이관 전 실행 43166165509(기록 삭제됨) (결론 success)
 - 이 run에서 Windows EXE 컴파일, 실제 최초 설치/제자리 업데이트/반복 업데이트/사용자 관리 외 파일 보존, Node 회귀 테스트 8종, 실브라우저 Chrome E2E, 버전별/고정 릴리스 갱신이 모두 성공.
-- 개별 릴리스: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.8
-- 블로그 유지 고정 릴리스: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
-- 고정 설치 EXE: https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/SimanSetup.exe
-- 고정 배포 ZIP: https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/Siman-Windows.zip
+- 개별 릴리스: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.8
+- 블로그 유지 고정 릴리스: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
+- 고정 설치 EXE: https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/SimanSetup.exe
+- 고정 배포 ZIP: https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/Siman-Windows.zip
 - 영구 배포 파일은 공개 검사 `.github/workflows/siman-public-download-check.yml`에서도 SHA-256 및 공개 다운로드를 확인. v1.5.8 성공 workflow_run을 검사 트리거 목록에 추가함.
 
 ## 3차 개발에서 실제 해결한 문제
@@ -220,11 +220,11 @@
 
 ## 1. 현재 실제 상태 (완성과 미완료 명확히 구분)
 
-- 공개된 최신 검증본: **v1.5.7 Beta**. 영구 주소 https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+- 공개된 최신 검증본: **v1.5.7 Beta**. 영구 주소 https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
 - 다음 개발 중인 버전: **v1.5.8**. 수정된 실제 소스는 GitHub main / siman/development/ 아래에 있습니다.
 - 8개 Node 회귀 테스트, Windows GUI 설치 관리자 컴파일, 기존 설치 디렉터리 제자리 덮어쓰기, 검색 원문 영역 보존을 확인하는 Windows CI는 통과.
 - Chrome/Edge 확장프로그램 자체가 자동 새로고침되고 새 버전 실행 확인 ACK가 오는 **실브라우저 E2E 미완료**.
-- 최신 실패한 v1.5.8 run: https://github.com/sangkukzoa-ctrl/assets/actions/runs/43083987630 (Job ID 130743532843)
+- 최신 실패한 v1.5.8 run: 이관 전 실행 43083987630(기록 삭제됨) (Job ID 130743532843)
 - Chrome for Testing 157.0.8103.50 실브라우저. 구버전 v1.5.7의 unpacked extension ID aoiihfkacidmiggdebbfmbehnjodlian 탐색 성공. 설치 폴더에 v1.5.8 덮어쓰기 성공. 갱신 페이지 자동 주소창 이동 성공.
 - 최종 CDP 진단: Chrome 새 탭이 chrome-extension://<same-id>/siman-update-158.html 로 이동했으나 **ERR_BLOCKED_BY_CLIENT**. 페이지 본문 “This page has been blocked by Chromium”, hasRuntime=false. **BROWSER AUTO RELOAD: 0/1**, 설치 관리자 ACK 없음.
 - 따라서 v1.5.8은 아직 고정 베타에 배포하지 않았습니다. 이전 공개 v1.5.7이 그대로 보존됩니다. 2026-11-12 공개 다운로드 자동 검사 성공 run 43135856607은 **v1.5.7 파일**의 공개 URL/ZIP/SHA가 정상이라는 뜻입니다.
@@ -247,13 +247,13 @@ ChatLens처럼 **영구 GitHub 다운로드 URL 고정**. 개발자가 코드 �
 
 ## 3. GitHub 위치 및 보존해야 할 코드
 
-Repo: sangkukzoa-ctrl/assets, branch main, 개발자 2bornot.
-- 소스 전체: https://github.com/sangkukzoa-ctrl/assets/tree/main/siman/development
+Repo: sangkukzoa-ctrl/Siman, branch main, 개발자 2bornot.
+- 소스 전체: https://github.com/sangkukzoa-ctrl/Siman/tree/main/siman/development
 - v1.5.8 Windows QA: .github/workflows/siman-v158-release.yml
 - v1.5.7/v1.5.6 워크플로는 수동 전용으로 변경되어 구버전 재배포 사고 방지
-- 지속 공개 고정 릴리스: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
-- 설치 EXE: https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/SimanSetup.exe
-- ZIP: https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/Siman-Windows.zip
+- 지속 공개 고정 릴리스: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
+- 설치 EXE: https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/SimanSetup.exe
+- ZIP: https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/Siman-Windows.zip
 - 공개 URL 자동 확인: .github/workflows/siman-public-download-check.yml
 - 이전 포괄적 상태/기능 기록: siman/CONTINUATION_2026-11-10.md, siman/README.md
 - 모든 소스는 GitHub siman/development/에 읽기/쓰기 가능한 상태. v1.5.5 Base64 ZIP에서 실제 편집 가능한 소스를 복원한 상태이므로 다시 복원/설계하지 말 것.

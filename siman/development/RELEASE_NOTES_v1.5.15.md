@@ -37,7 +37,7 @@ v1.5.15 초기 빌드는 자동 적용 진입 조건이 `version=1.5.15`만 받�
 `search.js`의 허용 버전 목록을 `['1.5.14','1.5.15']`로 넓혔다. 새로고침 여부는 URL 버전과 실제 매니페스트 버전을 비교해 정하므로, v1.5.14 설치 관리자는 기존 직접 ACK 경로를 그대로 쓰고 v1.5.15 설치 관리자는 새로고침 후 ACK를 받는다. 두 회귀 검사(`v1514_autoapply`, `v1515_autoapply`)가 같은 파일에서 동시에 통과한다.
 
 ## 고정 Beta
-https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
 
 ## 정확한 검증 범위
 

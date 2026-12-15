@@ -19,7 +19,7 @@
 
 ## 배포·업데이트
 
-고정 주소: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+고정 주소: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
 
 기존 확장프로그램을 삭제하지 말고, `SimanSetup.exe` 설치 관리자로 코드 파일을 갱신한 다음 Chrome/Edge 확장프로그램 관리 화면에서 심안을 새로고침하세요. 업데이트 전 `전체 원문 백업 저장`으로 JSON 백업을 권장합니다.
 

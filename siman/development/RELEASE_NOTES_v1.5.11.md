@@ -21,4 +21,4 @@
 - Grok 웹 API는 웹사이트 내부 경로이므로 실서비스의 향후 변경에 대비하여 오류를 명시적으로 표시합니다. 실제 로그인된 Grok 계정의 수집량은 후속 실사용 검증 대상입니다.
 - 다른 서비스의 비공식 API도 마찬가지로 실제 로그인 사용자 검증이 별도 필요합니다.
 
-배포: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+배포: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta

@@ -37,7 +37,7 @@ DeepSeek / Gemini / Grok: 과거 기록의 전체 일괄수집이 아니라, 웹
 
 [첨부] Siman_v1.5.3_BLOG_ATTACHMENT.zip
 
-GitHub 공식 배포: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.3
+GitHub 공식 배포: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.3
 
 1. 첨부 ZIP을 압축 해제합니다.
 2. SimanSetup.exe를 실행하고 '설치 파일 준비하기'를 누릅니다.
@@ -71,4 +71,4 @@ DeepSeek·Gemini·Grok은 해당 사이트에서 대화를 열어 방문 저장 
 프로그램: 심안(心眼) / Siman
 현재 공개 버전: v1.5.3 Beta
 배포: 무료
-GitHub: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.3
+GitHub: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.3

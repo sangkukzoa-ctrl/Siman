@@ -34,7 +34,7 @@
 - `HANDOFF/BASELINE_MANIFEST_v1514.json`을 새 기준선으로 추가했다. v1.5.13 매니페스트는 역사 기록으로 그대로 보존한다.
 
 ## 고정 Beta
-https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
 
 ## 정확한 검증 범위
 

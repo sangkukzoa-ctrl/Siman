@@ -30,6 +30,6 @@
 - Chrome Web Store 게시자 인증 및 Windows Authenticode 코드 서명 미완료.
 - Windows SmartScreen 경고가 나타날 수 있으며 출처는 공식 GitHub 릴리스에서 확인하세요.
 
-공식 배포 페이지: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.3
-설치 EXE 직접 링크: https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-v1.5.3/SimanSetup.exe
+공식 배포 페이지: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.3
+설치 EXE 직접 링크: https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-v1.5.3/SimanSetup.exe
 문의 및 오류 제보: 개발자 네이버 블로그

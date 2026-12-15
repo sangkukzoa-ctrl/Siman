@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     env:
-      REPOSITORY: sangkukzoa-ctrl/assets
+      REPOSITORY: sangkukzoa-ctrl/Siman
       BETA_TAG: siman-beta
     steps:
       - name: Check public release and expected fixed asset names

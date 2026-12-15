@@ -79,4 +79,4 @@
 - 사용자의 실제 Chrome 프로필 상태와 기존 저장소 내용은 원격에서 열람하지 않는다.
 
 ## 고정 Beta
-https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta

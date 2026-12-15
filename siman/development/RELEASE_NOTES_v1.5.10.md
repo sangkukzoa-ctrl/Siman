@@ -23,5 +23,5 @@
 
 - 기존 Node 회귀, Gemini RPC/Google Takeout 테스트, Windows EXE 컴파일, 기존 설치 위치 및 Chrome v1.5.9→v1.5.10 동일 확장 ID 실제 자동 업데이트 E2E 테스트가 모두 통과해야 GitHub 고정 Beta 게시.
 - 실서비스 Gemini 계정의 내부 RPC는 테스트용 합성 응답과 별개로 사용자의 후속 진단에서 검증. 웹 API 구조가 변경되면 `GEMINI_DETAIL_ERROR` 및 실패 항목 확인.
-- 고정 배포 링크 https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+- 고정 배포 링크 https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
 - 무료 Beta: Windows 코드서명/Chrome Web Store 배포 미완료.

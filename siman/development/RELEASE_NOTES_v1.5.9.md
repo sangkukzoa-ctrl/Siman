@@ -22,4 +22,4 @@
 - 브라우저 강제 종료, 확장 재등록, 사용자 검색 색인 삭제는 수행하지 않습니다.
 - Windows 코드서명 및 Chrome Web Store 게시 전 무료 Beta.
 
-고정 배포: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+고정 배포: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta

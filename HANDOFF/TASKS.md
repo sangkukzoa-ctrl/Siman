@@ -21,7 +21,7 @@
 - **CI 실패 2건과 원인:** `48823346678`(`6aeee4d2`)과 `48823498190`(`8dd34ca6`) 모두 4단계 버전 일치 검사에서 실패. 게이트가 원문을 그대로 세는데 `search.js` 245번 줄 주석 `// v1.5.18: chrome.tabs.reload() resolves before the new document exists...`가 두 번째 호출로 잡혔다. 실제 호출부는 253번 줄 한 곳뿐이다.
 - **수정 내용:** 게이트를 주석 인식형으로 바꿨다. `/* */` 블록을 먼저 제거하고 `//`로 시작하는 줄은 세지 않는다. `page.js`의 `getManifest().version` 검사에도 같은 처리를 넣었다. 바뀐 파일은 CI 워크플로우 하나(23,424 → 23,667바이트)이고 소스는 한 바이트도 건드리지 않아 173 blob 기준선이 그대로 유효하다.
 - **CI run:** `48843669169` — **success** (전 단계)
-  - https://github.com/sangkukzoa-ctrl/assets/actions/runs/48843669169
+  - 이관 전 실행 48843669169(기록 삭제됨)
   - 기준선 PASS 173 exact Git blobs / 22개 스위트 PASS / 버전 일치 게이트 PASS / EXE 컴파일·최초 설치·제자리 갱신·사용자 파일 보존·반복 갱신(확장 파일 39개) / Chrome for Testing v1.5.13→v1.5.18 동일 ID 백그라운드 ACK / artifact `Siman-Handoff-v1.5.18-Windows-CI` (726,917 bytes, id 16555600354)
 - **로그 접근 교훈:** 이전에 401이 났던 것은 토큰 권한이 아니라 리다이렉트 처리였다. `actions/runs/{id}/logs`를 `allow_redirects=False`로 받아 302의 `Location`을 인증 헤더 없이 다시 요청하면 로그 ZIP이 내려온다.
 - **공개 발행:** 완료 (2026-12-12)
@@ -47,7 +47,7 @@
 - **기준선:** `HANDOFF/BASELINE_MANIFEST_v1517.json` — v1.5.17 커밋 트리에서 생성. 171 blob / 개발 트리 `30200778`. v1.5.13~v1.5.16 기록은 그대로 보존.
 - **마지막 commit:** `768c4c11111787c535715a71e8337b096a9793ca` (README 수정 `92b3e5b7`, 매니페스트 재생성 `768c4c11`; 그 이전 코드 `c8725f75`, 기준선 `e9f17cd5`, 상태 기록 `a9a1469a`)
 - **CI run:** `47612028615` — **success** (2026-12-06T05:13:38Z, 11단계 전건 success)
-  - https://github.com/sangkukzoa-ctrl/assets/actions/runs/47612028615
+  - 이관 전 실행 47612028615(기록 삭제됨)
   - 기준선 PASS 171 exact Git blobs / 21개 스위트 PASS / EXE 컴파일·최초 설치·제자리 갱신·사용자 파일 보존·반복 갱신(확장 파일 39개) / Chrome for Testing v1.5.13→v1.5.17 동일 ID 백그라운드 ACK / 후보 artifact만, 발행 없음
 - **직전 실패 2건과 원인:** `47547469011`은 첫 코드 커밋에 기준선 매니페스트가 없어 1단계에서 실패(예상된 실패). `47547526920`은 `v155_archive_integrity` 회귀 — 부분 캡처가 검증된 완료 기록을 강등했다.
 - **최종 수정 내용:** ① `store.js merge()` — 낮은 등급 출처(visited-dom) 또는 스스로 부분임을 밝힌 캡처는 기대 메시지 수로 검증된 완료 기록을 강등하지 못한다. 이런 캡처는 `needsResync`를 세우지 않고 무시한다. ② `expected` 계산과 재수집 해제는 같은 등급 이상의 캡처만 반영한다. ③ `v1514_deepseek_web`·`v1514_grok_web` — 기대 버전을 `manifest.json`에서 읽고 `chrome.runtime.getManifest` 스텁을 넣어, 하드코딩 `1.5.15` 대신 page.js의 버전 계약을 검증한다.
@@ -55,7 +55,7 @@
 - **발행 전 발견·수정:** CI 산출물 `Siman-Handoff-Windows.zip` 안의 `README_INSTALL_BETA.txt`가 아직 "심안(心眼) v1.5.15 Beta"로 시작하고 본문에도 v1.5.15·Beta 표기가 남아 있었다. CI가 `source/README_INSTALL_BETA.txt`를 그대로 복사하기 때문에 코드만 고쳐서는 따라오지 않는 파일이다. 제목에서 버전·Beta 표기를 빼고 "새 코드가 자동 덮어써집니다", "공개판, 무료 배포"로 정리했다. 버전 숫자를 다시 박지 않아 같은 지연이 재발할 여지를 없앴다. 파일명은 CI 경로와 ZIP 레이아웃이 참조하므로 유지했다.
 - **중간 실패 1건(예상된 실패):** `47640617252` (`92b3e5b7`) — README만 고치고 기준선 매니페스트를 아직 재생성하지 않은 커밋이라 3단계 기준선 검증에서 멈췄다. 매니페스트를 맞춘 `768c4c11`에서 전건 통과했다. 이 실패는 설계대로 동작한 것이며 코드 결함이 아니다.
 - **재검증 CI run:** `47640650354` — **success** (11단계 전건, 21개 스위트 PASS, 171 blob 기준선 PASS)
-  - https://github.com/sangkukzoa-ctrl/assets/actions/runs/47640650354
+  - 이관 전 실행 47640650354(기록 삭제됨)
   - 산출물 재다운로드 후 `HANDOFF-CANDIDATE-SHA256.txt` 5줄과 실제 파일 해시 전건 일치 확인. ZIP 내 README에서 `1.5.15` 0회·`Beta` 0회 확인.
 - **공개 발행:** 완료 (2026-12-06)
   - 정식 릴리스 `siman-v1.5.17` — release id `471155575`, prerelease 아님, 대상 커밋 `768c4c11`
@@ -88,7 +88,7 @@
   - commit `42264ea4` — **failure**. 같은 단정, 같은 수정.
   - `47484565074` (commit `929f8a2c`) — **success** (11/11). 20개 Node 회귀 스위트, Windows 설치·갱신 E2E, Chrome 수명주기 전건 통과. 기준선 169 blob PASS. artifact `Siman-Handoff-v1.5.16-Windows-CI` (702,986 bytes, id 15917009550).
 - **공개 발행 승인:** 사용자 지시에 따라 **정식 릴리스**로 발행하고 고정 배포 링크 `siman-beta` 자산도 v1.5.16으로 교체. main 불변.
-- **릴리스:** https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.16 (id 470075791, prerelease=false, 자산 5개)
+- **릴리스:** https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.16 (id 470075791, prerelease=false, 자산 5개)
 - **고정 링크 교체:** `siman-beta` (id 440039369) 기존 자산 6종 삭제 후 v1.5.16 자산 6종 업로드, 본문·제목을 v1.5.16으로 교체.
 - **익명 다운로드 검증:** `siman-beta` 4종 + `siman-v1.5.16` `SimanSetup.exe` 전건 SHA-256 일치.
 - **미완료:** 사용자 실제 Chrome에서 v1.5.16 설치 후 `setup.log`의 `BROWSER RELOADED:` 확인, 확장 ID·로컬 아카이브 보존 확인 / 실제 기록으로 순위·구문 일치 필터 품질 평가 / 블로그 게시
@@ -109,7 +109,7 @@
   - `47087882346` (commit `22491f80`) — **success** (11/11). 17개 Node 회귀 스위트와 Windows E2E 전건 통과.
   - `47088285597` (commit `4b35455e`) — **success** (11/11). 릴리스 노트·블로그 원고·BLOGGER_INSTRUCTIONS를 v1.5.15 기준으로 갱신한 최종 빌드. artifact `Siman-Handoff-v1.5.15-Windows-CI` (676,011 bytes, id 15709906802).
 - **공개 발행 승인:** 사용자 지시(2026-12-03)에 따라 프리릴리즈가 아닌 **정식 릴리스**로 발행하고, 고정 배포 링크 `siman-beta`의 자산도 v1.5.15로 교체. main은 불변.
-- **릴리스:** https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.15 (id 467604280, prerelease=false, 자산 5개)
+- **릴리스:** https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.15 (id 467604280, prerelease=false, 자산 5개)
 - **고정 링크 교체:** `siman-beta` (id 440039369) 기존 자산 6종 삭제 후 v1.5.15 자산 6종 업로드, 본문·제목을 v1.5.15로 교체, prerelease=false로 전환. 태그는 그대로.
 - **익명 다운로드 검증:** `siman-beta` 4종 + `siman-v1.5.15` 4종 전건 SHA-256 일치. 고정 링크의 `Siman_WEBSTORE.zip` 안 `manifest.json` = 1.5.15.
 - **미완료:** 사용자 실제 Chrome에서 v1.5.15 설치 후 `setup.log`의 `BROWSER RELOADED:` 확인, 확장 ID·로컬 아카이브 보존 확인 / 실제 기록으로 검색 R2 품질(초성·퍼지 오탐률) 평가 및 기본값 조정 / 블로그 게시
@@ -134,12 +134,12 @@
 - **기준선:** `HANDOFF/BASELINE_MANIFEST_v1514.json` (161 blob / 개발 트리 89파일). v1.5.13 매니페스트는 역사 기록으로 불변 유지.
 - **로컬 검증:** Node v24.22.1 — CI 16개 스위트 16/16 PASS, 앱 JS 19개 `node --check` 전건 PASS, `verify_baseline.py --manifest` PASS 161 blobs
 - **CI run:** `46935213018` — **success** (2026-12-02T17:58:40Z 시작, 11단계 전건 success)
-  - https://github.com/sangkukzoa-ctrl/assets/actions/runs/46935213018
+  - 이관 전 실행 46935213018(기록 삭제됨)
   - commit `d1ce11f332b71e1f579ad8d3540554c726aa1971`, artifact `Siman-Handoff-v1.5.14-Windows-CI` (663,063 bytes)
   - 기준선 PASS 161 exact Git blobs / 16 스위트 PASS / EXE 컴파일·최초 설치·제자리 갱신·사용자 파일 보존·반복 갱신(확장 파일 37개) / Chrome for Testing v1.5.13→v1.5.14 동일 ID 백그라운드 ACK / 후보 artifact만, 발행 없음
 - **실제 Chrome·Edge·실계정 검증:** 미완료
 - **공개 발행 승인:** 버전별 릴리스 `siman-v1.5.14`만 발행(prerelease). 고정 Beta `siman-beta`는 v1.5.13 유지.
-- **릴리스:** https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.14 (id 467459551, 자산 5개, 익명 다운로드 HTTP 200 및 SHA-256 일치 확인)
+- **릴리스:** https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.14 (id 467459551, 자산 5개, 익명 다운로드 HTTP 200 및 SHA-256 일치 확인)
 - **미완료:** 사용자 실제 Chrome에서 v1.5.14 설치 후 `setup.log`의 `BROWSER RELOADED:` 확인, 확장 ID·로컬 아카이브 보존 확인 / 실제 기록으로 검색 R2 품질(초성·퍼지 오탐률) 평가 및 기본값 조정
 
 ## 남은 기술 문제 (미승인 신규 과제)

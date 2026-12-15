@@ -32,4 +32,4 @@
 Chrome Web Store, Edge Add-ons에 게시 및 승인된 뒤에는 웹스토어 링크로 최초 설치/자동 업데이트가 가능합니다.
 이 설치 관리자는 스토어 출시 전 사용자를 위한 개선된 설치 도구입니다.
 
-GitHub: https://github.com/sangkukzoa-ctrl/assets/releases
+GitHub: https://github.com/sangkukzoa-ctrl/Siman/releases

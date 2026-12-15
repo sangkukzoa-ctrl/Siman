@@ -14,13 +14,13 @@
 
 ## 실제 저장소/작업 기준
 
-- 저장소: `sangkukzoa-ctrl/assets` (기본 브랜치 `main`)
+- 저장소: `sangkukzoa-ctrl/Siman` (기본 브랜치 `main`)
 - 현재 배포: `siman-v1.5.5` 프리릴리스
-- 릴리스: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.5
+- 릴리스: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.5
 - 버전별 **원본 소스 ZIP**: `siman/release/v155/Siman_v1.5.5_SOURCE.zip.base64`
 - 버전별 **웹스토어 확장 ZIP**: `siman/release/v155/Siman_v1.5.5_WEBSTORE.zip.base64`
 - 빌드 워크플로: `.github/workflows/siman-v155-release.yml`
-- 실제 성공한 Windows Actions 실행: https://github.com/sangkukzoa-ctrl/assets/actions/runs/42755517312
+- 실제 성공한 Windows Actions 실행: 이관 전 실행 42755517312(기록 삭제됨)
 - 주요 배포 산출물: `SimanSetup.exe`, `Siman_EasySetup_v1.5.5.zip`, `Siman_v1.5.5_BLOG_ATTACHMENT.zip`, `Siman_v1.5.5_SOURCE.zip`, `Siman_v1.5.5_WEBSTORE.zip`, `SHA256SUMS.txt`.
 - 확장프로그램은 Manifest V3; 설치 관리자는 Windows C# WinForms, 파일 위치 `%LOCALAPPDATA%\2bornot\Siman\app`; 사용자 검색 색인은 `chrome.storage.local`에 유지된다.
 
@@ -61,9 +61,9 @@
 ## 2026-11-10 추가 확립: ChatLens 방식의 영구 Beta 배포
 
 - 블로그에는 **버전별 `siman-v1.5.5` 릴리스가 아닌** 아래 고정 주소만 노출:
-  - 공개 릴리스: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
-  - 설치 ZIP: https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/Siman-Windows.zip
-  - 단독 설치 관리자: https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/SimanSetup.exe
+  - 공개 릴리스: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
+  - 설치 ZIP: https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/Siman-Windows.zip
+  - 단독 설치 관리자: https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/SimanSetup.exe
 - 자동 배포 파이프라인: `.github/workflows/siman-v155-release.yml`, 입력 `siman/release/v155/**` 변경 또는 워크플로 변경 시 자동 실행. 기존 Node 검증→Windows 빌드→실제 설치·재설치→버전 기록→**고정 배포 자산 갱신**. 개발자가 향후 v1.5.6 등을 만들 때는 소스/확장 패키지와 버전별 워크플로 변수도 함께 갱신할 것. 블로그 URL은 바꾸지 않는다.
 - 별도 공개 다운로드 검사: `.github/workflows/siman-public-download-check.yml`, 매일 04:35 KST, 성공한 빌드 이후 또는 수동 실행. 인증 없이 공개 ZIP과 EXE를 직접 다운로드하고 SHA-256, ZIP 무결성, 필수 파일을 검사.
 - 최신 배포 결과: GitHub Actions `42772522126` (Windows 빌드·고정 릴리스 성공); 공개 다운로드 검사 `42772943715` (성공).
@@ -85,11 +85,11 @@
   4. `tests/v156_stall_recovery.test.cjs`: HTTP 200 이후 본문이 무기한 대기하는 응답을 재현하여 타임아웃을 검사, 연결 재시도·429 보호 회귀 검사.
   5. `app/manifest.json`, `installer/SimanSetup.cs`, 검색 UI, 설치 안내를 v1.5.6으로 수정. 확장프로그램 ID/로컬 저장소 키는 변경하지 않음.
 - 배포 워크플로: `.github/workflows/siman-v156-release.yml` — `siman/development/**` 변경 시 자동 실행, 7개 Node 테스트 및 Windows GUI 실 설치·재설치 후 `siman-v1.5.6` 개별 릴리스 + `siman-beta` 동일 URL 갱신.
-- 성공한 Windows 빌드: https://github.com/sangkukzoa-ctrl/assets/actions/runs/42838603463
-- 다운로드된 공개 EXE·ZIP·소스/확장 ZIP 무결성 검사 성공: https://github.com/sangkukzoa-ctrl/assets/actions/runs/42838805988
-- **영구 배포 링크(블로그 수정 불필요)**: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
-- 고정 Windows ZIP: https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/Siman-Windows.zip
-- 버전별 이력: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.6
+- 성공한 Windows 빌드: 이관 전 실행 42838603463(기록 삭제됨)
+- 다운로드된 공개 EXE·ZIP·소스/확장 ZIP 무결성 검사 성공: 이관 전 실행 42838805988(기록 삭제됨)
+- **영구 배포 링크(블로그 수정 불필요)**: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
+- 고정 Windows ZIP: https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/Siman-Windows.zip
+- 버전별 이력: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.6
 - 개발자 지침: 다음 사용자 실사용 로그에서 **ChatLLM 301개 중 미완료 건수 감소·타임아웃 해소**를 우선 검증. 개선이 충분하지 않다면 다음 오류 위치를 기준으로 코드 수정. v1.5.6의 모의/CI 성공을 실제 로그인 계정 301건 전수 수집 성공이라고 표현하지 말 것.
 
 ## 2026-11-11 03:22 KST — v1.5.7 원클릭 자동 덮어쓰기 업데이트 완성
@@ -115,10 +115,10 @@
 - Github App이 기존 `siman-beta` 태그 강제 이동을 거부(403)하므로 고정 태그 이름을 유지하고 릴리스에 있는 파일과 notes만 갱신. 현재 빌드 소스 SHA는 beta notes에 기록; 버전별 릴리스 `siman-v1.5.7` 별도 보존. 업로드 충돌 시 재시도 및 Actions 동시 배포 직렬화 추가.
 
 ### 완료 및 검증 링크
-- 최종 v1.5.7 Windows 모든 빌드·실제 업데이트 테스트·고정 Beta 배포 성공: https://github.com/sangkukzoa-ctrl/assets/actions/runs/42876693700
-- 익명 public URL에서 EXE·설치 ZIP·Source ZIP·Webstore ZIP·해시와 안내문 다운로드 및 SHA-256·압축 검증 성공: https://github.com/sangkukzoa-ctrl/assets/actions/runs/42876853630
-- 고정 배포: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
-- 고정 Windows ZIP: https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/Siman-Windows.zip
-- 개별 버전: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.7
+- 최종 v1.5.7 Windows 모든 빌드·실제 업데이트 테스트·고정 Beta 배포 성공: 이관 전 실행 42876693700(기록 삭제됨)
+- 익명 public URL에서 EXE·설치 ZIP·Source ZIP·Webstore ZIP·해시와 안내문 다운로드 및 SHA-256·압축 검증 성공: 이관 전 실행 42876853630(기록 삭제됨)
+- 고정 배포: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
+- 고정 Windows ZIP: https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/Siman-Windows.zip
+- 개별 버전: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.7
 - CI 최종 커밋: `47a365ef0bd54461869e288d17c0adc6808a0a8b`.
 - **정확한 한계:** Chrome/Edge 확장프로그램 자체를 자동으로 재로딩하는 기능은 구현되지 않았다. 현재는 EXE 실행 → 기존 설치 디렉터리에 자동 덮어쓰기까지 구현. 브라우저 새 코드 반영에 확장 새로고침/재시작이 필요할 수 있다. 기존 크롬 프로필의 실 데이터가 다른 환경에서 자동 보존됨을 검증한 것이 아니라, CI가 디렉터리 유지·파일 보존을 테스트했고 설치 코드가 Chrome 프로필 저장소에 손대지 않는 구조다.

@@ -12,14 +12,14 @@
 - 원문·인증값은 사용자 브라우저에만. 개인 로그, PAT, 비밀번호, Chrome 프로필을 공개 GitHub/CI/ZIP에 올리지 않는다.
 
 ## 실제 원본
-- 저장소 https://github.com/sangkukzoa-ctrl/assets
-- **이관 브랜치 https://github.com/sangkukzoa-ctrl/assets/tree/siman-handoff/2026-11-28**
+- 저장소 https://github.com/sangkukzoa-ctrl/Siman
+- **이관 브랜치 https://github.com/sangkukzoa-ctrl/Siman/tree/siman-handoff/2026-11-28**
 - 원본 소스: siman/development/ (프로덕션과 같은 경로). 기준 Git tree 3bfc7f13f88b9060a6e20b6560c2e4bf5b7288ae.
 - main 스냅샷 d1a7af4196eb724d9d3327a534f48cbdd17e255c; 공개 v1.5.13 CI commit 4dc301c40bfc471ac72aef7b1e827ae4f8c23ee9. 두 commit의 development tree가 동일.
-- 공개 최신: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.13
-- 고정 Beta: https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
-- Windows 빌드 성공: https://github.com/sangkukzoa-ctrl/assets/actions/runs/43439284243
-- 익명 공개 다운로드/SHA 검증: https://github.com/sangkukzoa-ctrl/assets/actions/runs/43439664742
+- 공개 최신: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.13
+- 고정 Beta: https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
+- Windows 빌드 성공: 이관 전 실행 43439284243(기록 삭제됨)
+- 익명 공개 다운로드/SHA 검증: 이관 전 실행 43439664742(기록 삭제됨)
 
 ## 읽을 순서
 1. HANDOFF/STATE.json, TASKS.md (지금 상태와 승인 범위)
