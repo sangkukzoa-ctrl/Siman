@@ -322,7 +322,17 @@ jobs:
           Copy-Item 'source/README_INSTALL_BETA.txt' dist/
           Copy-Item 'source/RELEASE_NOTES_v1.5.20.md' dist/
           Compress-Archive -Path 'dist/SimanSetup.exe','dist/README_INSTALL_BETA.txt','dist/RELEASE_NOTES_v1.5.20.md' -DestinationPath 'dist/Siman-Handoff-Windows.zip' -Force
-          Get-ChildItem dist -File | Where-Object {$_.Name -match '\.(zip|exe)$'} | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" } | Set-Content 'dist/HANDOFF-CANDIDATE-SHA256.txt' -Encoding ascii
+          # v1.5.20: list the four shipped candidates explicitly. The E2E step above
+          # downloads the v1.5.13 fixture into dist/, and a dist-wide glob published a
+          # checksum line for a file that is never uploaded.
+          $candidates=@('SimanSetup.exe','Siman-Handoff-Windows.zip','Siman_v1.5.20_SOURCE.zip','Siman_v1.5.20_WEBSTORE.zip')
+          $lines=@()
+          foreach($name in $candidates){
+            $p=Join-Path 'dist' $name
+            if(!(Test-Path $p)){throw "Candidate asset missing: $name"}
+            $lines+="$((Get-FileHash $p -Algorithm SHA256).Hash.ToLowerInvariant())  $name"
+          }
+          $lines | Set-Content 'dist/HANDOFF-CANDIDATE-SHA256.txt' -Encoding ascii
       - name: Upload verification artifacts (NOT a public release)
         uses: actions/upload-artifact@v4
         with:
