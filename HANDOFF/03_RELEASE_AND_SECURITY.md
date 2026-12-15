@@ -1,12 +1,14 @@
 # 배포·설치·데이터 보존
 
+> **2026-12-16 갱신:** 저장소는 `sangkukzoa-ctrl/Siman`으로 이전했다. 아래 본문은 이관 당시(2026-11-28) 기록이며, 현행 버전·승인 범위는 `HANDOFF/STATE.json`과 `HANDOFF/TASKS.md`가 우선한다. 구 저장소 CI 런 번호는 기록으로만 남긴다(그 런들은 이전 저장소에 있었고 이 저장소에는 없다).
+
 ## 공개 배포 기준 (변경 금지)
 최신 v1.5.13, installer R11. 현재 버전별 및 고정 릴리스의 EXE, Windows ZIP, source ZIP, Webstore ZIP digest가 동일.
-- 고정 페이지 https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
-- EXE https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/SimanSetup.exe
-- ZIP https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/Siman-Windows.zip
-- 전체 versioned source https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-v1.5.13/Siman_v1.5.13_SOURCE.zip
-- 확장 ZIP https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-v1.5.13/Siman_v1.5.13_WEBSTORE.zip
+- 고정 페이지 https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
+- EXE https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/SimanSetup.exe
+- ZIP https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/Siman-Windows.zip
+- 전체 versioned source https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-v1.5.13/Siman_v1.5.13_SOURCE.zip
+- 확장 ZIP https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-v1.5.13/Siman_v1.5.13_WEBSTORE.zip
 - STATE.json에 GitHub release API의 asset SHA-256 digest 기록. 2026-11-13 CI 43439284243 및 공개검사 43439664742 success 확인.
 - 기존 siman-beta tag를 force-move하지 말 것. GitHub App 403 사례 있음. 기존 tag에 릴리스 자산/노트 갱신, notes에 실제 source SHA, 새 버전별 릴리스 유지. 네이버 블로그는 고정 주소 변경 불필요.
 

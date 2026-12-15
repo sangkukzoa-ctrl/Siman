@@ -1,12 +1,14 @@
 # Chat LLM 최초 입력용 지시문
 
+> **2026-12-16 갱신:** 저장소는 `sangkukzoa-ctrl/Siman`으로 이전했다. 아래 본문은 이관 당시(2026-11-28) 기록이며, 현행 버전·승인 범위는 `HANDOFF/STATE.json`과 `HANDOFF/TASKS.md`가 우선한다. 구 저장소 CI 런 번호는 기록으로만 남긴다(그 런들은 이전 저장소에 있었고 이 저장소에는 없다).
+
 아래는 ChatGPT에서 1차·2차·3차에 걸쳐 개발한 PC 유틸리티 심안(心眼) / Siman(개발자 2bornot)의 실제 인수인계 환경이다.
 
-https://github.com/sangkukzoa-ctrl/assets/tree/siman-handoff/2026-11-28
+https://github.com/sangkukzoa-ctrl/Siman/tree/siman-handoff/2026-11-28
 
 첨부 ZIP이 있다면 함께 활용하라. GitHub의 HANDOFF/00_START_HERE.md → STATE.json → TASKS.md → 01~06 문서를 읽고, siman/CONTINUATION_2026-11-10.md, siman/HANDOFF_SIMAN_3_2026-11-12.md, siman/README.md 및 실제 siman/development/ 코드/테스트를 확인하라. 최신 기준은 v1.5.13 Beta, installer revision 11이다.
-공개 기준 https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.13
-고정 다운로드 https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta
+공개 기준 https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.13
+고정 다운로드 https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta
 
 너는 ABACUS.AI 일반 Chat LLM에서 작업한다. **Agent/DeepAgent/SuperComputer는 사용하지 마라.** 이전 PDF to Image 이관에서 확립된 GitHub 읽기·일반 채팅 Python REST/PAT 방식으로 실제 권한을 확인하고, 권한이 없는 동작을 했다고 보고하지 마라. 토큰은 소스/로그/문서/ZIP에 저장하지 마라.
 

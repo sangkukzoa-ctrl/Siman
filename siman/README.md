@@ -6,7 +6,7 @@
 **최신 공개 테스트판:** v1.5.13 Beta (2026-11-12)  
 **환경:** Windows 설치 관리자 `SimanSetup.exe` + Chrome/Edge Manifest V3 확장프로그램
 
-**[최신 Beta 고정 다운로드](https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-beta)** · [고정 설치 ZIP](https://github.com/sangkukzoa-ctrl/assets/releases/download/siman-beta/Siman-Windows.zip) · [v1.5.13 개별 버전 기록](https://github.com/sangkukzoa-ctrl/assets/releases/tag/siman-v1.5.13)
+**[최신 Beta 고정 다운로드](https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta)** · [고정 설치 ZIP](https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/Siman-Windows.zip) · [v1.5.13 개별 버전 기록](https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.13)
 
 GitHub Actions가 [`siman/development/`](development/)의 소스 변경을 감지하면 Windows 회귀 테스트·실제 EXE 설치 검사·ZIP/SHA-256 검증을 진행한 다음, 성공 시 **`siman-beta`의 동일한 URL에 최신 파일을 자동 배포**합니다. 블로그는 이 고정 주소만 안내하면 되며, 업데이트된 파일을 직접 설치할 때에는 기존 확장프로그램을 삭제하지 않습니다.
 
@@ -38,7 +38,7 @@ GitHub Actions가 [`siman/development/`](development/)의 소스 변경을 감�
 ## v1.5.13 변경 사항 (2026-11-13 실사용 진단 기반)
 
 - **설치 차단 오류 수정:** 이전 설치 관리자가 외부에서 `chrome-extension://<ID>/siman-update-*.html`을 여는 방식으로 `ERR_BLOCKED_BY_CLIENT`를 유발함. v1.5.13은 같은 설치 폴더의 `siman-updater-request.json`에 1회용 요청을 두고 Chrome 기존 확장 관리자에서 Reload 후 새 백그라운드가 직접 인증된 로컬 ACK를 보냄
-- **실제 Windows EXE/Chrome 시험:** 기존 v1.5.12 확장 ID 유지·설치 파일 제자리 업데이트·기존 기록 보존·실제 백그라운드 ACK 및 Node 15종 회귀 시험 성공. [빌드 기록](https://github.com/sangkukzoa-ctrl/assets/actions/runs/43439284243)
+- **실제 Windows EXE/Chrome 시험:** 기존 v1.5.12 확장 ID 유지·설치 파일 제자리 업데이트·기존 기록 보존·실제 백그라운드 ACK 및 Node 15종 회귀 시험 성공. 빌드 기록(CI run 43439284243)
 - **브라우저 오류 진단:** 압축 해제 확장 관리 UI에서 복사한 `content.js` 소스만으로 Chrome 예외 원문은 확인되지 않음. 비동기 저장소 브리지의 구 컨텍스트 무효화 처리를 보강하고 설치 로그에 기존 확장의 활성 상태와 로컬 원문 건수(숫자만) 기록
 - **Claude HTTP 503:** 해당 원문만 점진적 지연 후 최대 3회 추가 재시도. Gemini 208건 완료, DeepSeek 40건 완료, ChatLLM 301건 완료 실사용 로그 확인
 - **주의:** 이전 ChatGPT 로그의 532건 완료와 새 로그의 183건 완료 사이의 차이가 존재하며, Chrome 프로필/확장 ID/저장소 연속성의 실사용 후속 확인 대상임. 새 설치 관리자는 원문을 삭제하지 않으며 기존 확장 ID 재사용을 유지함
@@ -51,7 +51,7 @@ GitHub Actions가 [`siman/development/`](development/)의 소스 변경을 감�
 - ChatGPT 자동 재개 시 이미 확보한 로컬 세션 카탈로그를 재사용하고 미수집 원문 요청만 수행, 불필요한 전체 목록 요청 방지
 - Chrome 압축해제 확장 업데이트 후 만료된 컨텍스트의 DOM 감시기·이벤트 리스너·타이머를 해제하도록 수명 관리 개선
 - Node **14종 회귀 테스트 통과**, 실제 Windows EXE 신규·반복 설치 및 Chrome v1.5.11→v1.5.12 같은 확장 ID 자동 업데이트 ACK 실증
-- Windows [최종 빌드](https://github.com/sangkukzoa-ctrl/assets/actions/runs/43211548182) · [공개 다운로드 확인](https://github.com/sangkukzoa-ctrl/assets/actions/runs/43211759908)
+- Windows 최종 빌드(CI run 43211548182) · 공개 다운로드 확인(CI run 43211759908)
 - 상세 진단·변경 내용 [RELEASE_NOTES_v1.5.12.md](development/RELEASE_NOTES_v1.5.12.md)
 
 ## v1.5.11 변경 사항 (2026-11-12)
@@ -117,4 +117,4 @@ GitHub Actions의 Windows 회귀 테스트, `SimanSetup.exe` 빌드, 설치·재
 
 **Chrome 웹스토어 공식 게시 및 Windows Authenticode 코드 서명은 아직 완료되지 않았습니다.** GitHub 빌드 출처 증명은 Windows 코드 서명과 다릅니다.
 
-[개인정보 처리 안내](PRIVACY.md) · [개발 이어받기·작업 절차](CONTINUATION_2026-11-10.md) · [공개 다운로드 검증](https://github.com/sangkukzoa-ctrl/assets/actions/workflows/siman-public-download-check.yml)
+[개인정보 처리 안내](PRIVACY.md) · [개발 이어받기·작업 절차](CONTINUATION_2026-11-10.md) · [CI 검증 워크플로](https://github.com/sangkukzoa-ctrl/Siman/actions/workflows/siman-handoff-ci.yml)
