@@ -87,8 +87,6 @@
 - **실기 확인 대기:** 설치 후 `setup.log`의 `BROWSER RELOADED:` ACK, 확장 ID 연속성, 로컬 아카이브 보존, 그리고 실제 기록에서 ① 일부만 나오는 문제 ② 실시간 검색 문제가 사라졌는지. 남아 있으면 `SEARCH_SUBMIT`·`SEARCH_RESULT`·`RECORD_OVERWRITE` 줄을 확인한다.
 - **다음 후보:** ChatLLM 301건 고착, ChatGPT 429 백오프, 결과 상한 100건 미표시, 부팅 직후 첫 검색 0건, 정확 일치 기본값.
 
-## 이전 과제
-
 
 **SIMAN-V1517-SYNC-RESYNC** — 완료·발행됨 (2026-12-06)
 
@@ -118,8 +116,7 @@
   - 두 릴리스의 자산 digest 동일. 고정 링크에서 익명 다운로드해 크기·해시 일치 확인.
 - **실기 확인 대기:** 설치 후 `setup.log`의 `BROWSER RELOADED:` ACK, 확장 ID 연속성, 로컬 아카이브 보존, 그리고 실제 기록에서 ① 일부만 나오는 문제 ② 실시간 검색 문제가 사라졌는지. 남아 있으면 `SEARCH_SUBMIT`·`SEARCH_RESULT`·`RECORD_OVERWRITE` 줄을 확인한다.
 
-## 승인된 활성 개발
-없음. v1.5.17이 정식 릴리스로 발행되고 고정 배포 링크까지 v1.5.17로 교체되어, 승인된 활성 개발 과제는 모두 종료됐다. 남은 것은 사용자 실기 확인이다.
+### 이전 과제 요약
 
 **SIMAN-V1516-SEARCH-FIX** — 완료 (2026-12-05) — 레이아웃 태그 평문 변환, 죽은 참조 제거, 검색 순위·구문 일치 필터, 보이지 않는 문자·정규식 공백 처리. CI success, 정식 릴리스 발행, 고정 링크 교체 완료.
 
@@ -195,6 +192,14 @@
 - **공개 발행 승인:** 버전별 릴리스 `siman-v1.5.14`만 발행(prerelease). 고정 Beta `siman-beta`는 v1.5.13 유지.
 - **릴리스:** https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.14 (id 467459551, 자산 5개, 익명 다운로드 HTTP 200 및 SHA-256 일치 확인)
 - **미완료:** 사용자 실제 Chrome에서 v1.5.14 설치 후 `setup.log`의 `BROWSER RELOADED:` 확인, 확장 ID·로컬 아카이브 보존 확인 / 실제 기록으로 검색 R2 품질(초성·퍼지 오탐률) 평가 및 기본값 조정
+
+## 다음 과제
+
+**SIMAN-V1521-USER-VERIFY** — 사용자 실기 확인 대기 (승인 대기, 코드 변경 없음)
+
+- **확인 항목:** v1.5.21 설치 후 `setup.log`의 `BROWSER RELOADED:` ACK / 확장 ID `aoiihfkacidmiggdebbfmbehnjodlian` 연속성 / 로컬 아카이브 보존 / 정확 일치 0건일 때 완화 안내 문구가 실제로 표시되는지
+- **확인 방법:** 설치 후 검색창에서 일부러 틀린 철자를 넣어 0건이 되는지, 완화 결과에 안내가 붙는지 본다. 로그는 진단 로그 TXT 저장으로 받는다.
+- **결과에 따라:** 통과면 v1.5.22 후보(ChatGPT 429 백오프, 결과 상한 100건 미표시, 정확 일치 기본값)를 승인 요청. 실패면 해당 증상만 새 과제로 올린다.
 
 ## 남은 기술 문제 (미승인 신규 과제)
 HANDOFF/06_NEXT_DEVELOPMENT_RISKS.md 참조.
