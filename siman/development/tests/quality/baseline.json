@@ -1,0 +1,38 @@
+{
+  "overall": {
+    "recall5": 1,
+    "mrr": 0.9936507936507936
+  },
+  "perKind": {
+    "exact": {
+      "recall5": 1,
+      "mrr": 1
+    },
+    "nospace": {
+      "recall5": 1,
+      "mrr": 1
+    },
+    "substring": {
+      "recall5": 1,
+      "mrr": 0.9777777777777777
+    },
+    "typo": {
+      "recall5": 1,
+      "mrr": 1
+    },
+    "initial": {
+      "recall5": 1,
+      "mrr": 1
+    },
+    "wildcard": {
+      "recall5": 1,
+      "mrr": 0.9777777777777777
+    },
+    "quoted": {
+      "recall5": 1,
+      "mrr": 1
+    }
+  },
+  "fragmentation": 0,
+  "negatives": 0
+}

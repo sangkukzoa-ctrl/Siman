@@ -5,7 +5,7 @@
    world, so this constant is the only version string both sides can read.
    chrome.runtime.getManifest() does not exist in the MAIN world: v1.5.17 read it
    there, always fell back to '0.0.0', and every bridge version check failed. */
-const BUILD_VERSION='1.5.21';
+const BUILD_VERSION='1.5.22';
 /* v1.5.19: a phrase hit is a conversation-level signal. v1.5.18 added 25 points to
    every matching row, so a conversation with five phrase rows outranked one whose
    sentence was actually intact. The bonus is now applied once per conversation. */
@@ -222,7 +222,7 @@ const JAMO_ONLY=/^[\u3131-\u318E]+$/;
 // those and searched for the literal string, which never occurs in the text.
 const JAMO_MIXED=/[\u3131-\u318E]/;
 function isInitialQuery(text){return JAMO_ONLY.test(text)||(JAMO_MIXED.test(text)&&!/[\uAC00-\uD7A3]/.test(text))}
-const SEARCH_DEFAULTS={mode:'and',ignoreSpace:true,fuzzy:false,initial:false,regex:false,exactOnly:false,limit:400,perConversation:5,around:90,noFallback:false};
+const SEARCH_DEFAULTS={mode:'and',ignoreSpace:true,fuzzy:false,initial:false,regex:false,exactOnly:false,limit:400,perConversation:5,around:90,noFallback:false,sort:'relevance'};
 // v1.5.21: one edit in a two-character word changes half of it, so relaxing
 // there matches almost anything. Measured: "휴가" returned 90 of 90
 // conversations, "점심" 31. Typo tolerance therefore starts at three characters;
@@ -534,6 +534,37 @@ function negHit(raw,negs,opts,key){
  }
  return false;
 }
+/* v1.5.22: the reader can order the list by time instead of relevance.
+   `updated` is whatever the collector saw, and several collectors leave it empty,
+   so `storedAt` is the fallback: without it those conversations would sink to the
+   bottom of every time sort and look lost. A record with neither value is kept at
+   the end in both directions instead of being passed off as the oldest. */
+function timeValue(g){
+ const raw=(g&&(g.updated||g.storedAt))||'';
+ if(!raw)return 0;
+ if(typeof raw==='number')return raw<1e12?raw*1000:raw;
+ const s=String(raw).trim();
+ if(/^\d+(?:\.\d+)?$/.test(s)){const n=Number(s);return n<1e12?n*1000:n}
+ const t=Date.parse(s);
+ return Number.isFinite(t)?t:0;
+}
+function sortGroups(groups,opts){
+ const mode=opts.sort==='newest'?'newest':opts.sort==='oldest'?'oldest':'relevance';
+ if(mode==='relevance'){
+  groups.sort((a,b)=>(b.phrase?1:0)-(a.phrase?1:0)||b.score-a.score||String(b.updated).localeCompare(String(a.updated))||String(a.title).localeCompare(String(b.title)));
+  return groups;
+ }
+ const dir=mode==='newest'?-1:1;
+ groups.sort((a,b)=>{
+  const ta=timeValue(a),tb=timeValue(b);
+  if(!ta&&!tb)return b.score-a.score||String(a.title).localeCompare(String(b.title));
+  if(!ta)return 1;
+  if(!tb)return -1;
+  if(ta!==tb)return (ta-tb)*dir;
+  return b.score-a.score||String(a.title).localeCompare(String(b.title));
+ });
+ return groups;
+}
 function searchOnce(records,query,filters,options){
  const opts={...SEARCH_DEFAULTS,...(options||{})};
  const parsed=parseQuery(query,opts);
@@ -572,12 +603,14 @@ function searchOnce(records,query,filters,options){
   const phraseRows=rows.filter(x=>x.phrase).length;
   const rowScore=rows.reduce((s,x)=>s+Math.min(x.score-(x.phrase?PHRASE_BONUS:0),40),0);
   const groupScore=(titleRes?60+titleRes.score:0)+rowScore+Math.min(rows.length,10)*3+(phraseRows?PHRASE_BONUS:0);
-  groups.push({key:r.key,provider:r.provider,title:r.title,projectName:r.projectName||'',url:r.url||'',updated:r.updated||'',complete:!!r.complete,
+  groups.push({key:r.key,provider:r.provider,title:r.title,projectName:r.projectName||'',url:r.url||'',updated:r.updated||'',storedAt:r.storedAt||'',complete:!!r.complete,
    titleMatch:!!titleRes,titleRanges:titleRes?titleRes.ranges:[],messageCount:rows.length,totalMessages:(r.messages||[]).length,
    phrase:phraseRows>0,score:groupScore,rows:shown,rowsTruncated:rows.length>shown.length});
  }
- // v1.5.19: conversations holding the sentence the reader typed come first as a block.
- groups.sort((a,b)=>(b.phrase?1:0)-(a.phrase?1:0)||b.score-a.score||String(b.updated).localeCompare(String(a.updated))||String(a.title).localeCompare(String(b.title)));
+ // v1.5.22: ordering happens here, before the slice below. Sorting after the
+ // slice would reorder the top 100 by relevance and silently drop the newest
+ // conversations, which is exactly what a time sort is asked for.
+ sortGroups(groups,opts);
  const messageTotal=groups.reduce((s,g)=>s+g.messageCount,0);
  const out=groups.slice(0,opts.limit);
  return {groups:out,conversations:groups.length,messageTotal,truncated:groups.length>opts.limit,parsed,phraseConversations:out.filter(g=>g.phrase).length};
@@ -614,5 +647,5 @@ function find(records,query,filters={},limit=300){
  return out.slice(0,limit);
 }
 G.SimanCore={BUILD_VERSION,PROVIDERS,clean,providerFromUrl,sourceUrl,textFrom,record,msg,chatgpt,claude,chatllm,htmlMessages,parseImport,geminiImport,find,snippet,pickArray,
- plainText,plainOf,search,parseQuery,matchRanges,SEARCH_DEFAULTS,normOf,initialsOf};
+ plainText,plainOf,search,parseQuery,matchRanges,SEARCH_DEFAULTS,normOf,initialsOf,timeValue};
 })(globalThis);

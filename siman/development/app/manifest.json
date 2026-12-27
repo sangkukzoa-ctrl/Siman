@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "심안 (心眼) — AI 대화 통합 검색",
   "short_name": "심안 心眼",
-  "version": "1.5.21",
-  "description": "심안 v1.5.21 — 오타 허용 자동 폴백, 두 글자 단어 소음 차단, 초성+숫자 질의, 비트ap 완전 탐색",
+  "version": "1.5.22",
+  "description": "심안 v1.5.22 — 최신순·오래된순 정렬, 제목만 일치한 대화 열기, 오타 허용 자동 폴백, 초성+숫자 질의",
   "minimum_chrome_version": "130",
   "permissions": [
     "storage",

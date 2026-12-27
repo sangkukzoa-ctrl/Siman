@@ -7,7 +7,7 @@ const applyParams=new URLSearchParams(location.search);
 // v1.5.15: the v1.5.14 one-shot URL shape stays valid. An installer that is
 // already on disk may still open the older URL after the files were replaced,
 // and the v1.5.14 regression suite pins that legacy handshake.
-const APPLY_VERSIONS=['1.5.14','1.5.15','1.5.16','1.5.17','1.5.18','1.5.19','1.5.20','1.5.21'];
+const APPLY_VERSIONS=['1.5.14','1.5.15','1.5.16','1.5.17','1.5.18','1.5.19','1.5.20','1.5.21','1.5.22'];
 if(applyParams.get('siman_auto_apply')==='1'){
  (async()=>{
   const version=String(applyParams.get('version')||'');
@@ -39,7 +39,7 @@ let cache=new Map(),hits=[],selected=null,record=null,lastQ='',lastOpts=SimanCor
 let searchReady=false;
 function setSearchReady(ready,note){
  searchReady=!!ready;
- for(const id of ['query','search','provider','role']){const el=$(id);if(el)el.disabled=!searchReady}
+ for(const id of ['query','search','provider','role','sort']){const el=$(id);if(el)el.disabled=!searchReady}
  if(!searchReady&&note){const h=$('hits');if(h)h.innerHTML='<div class="placeholder">'+note+'</div>'}
 }
 setSearchReady(false,'저장된 원문을 읽는 중입니다. 준비가 끝나면 검색할 수 있습니다.');
@@ -83,6 +83,10 @@ async function loadRecords(reason='manual',autoSearch=false){
  if(autoSearch&&$('query').value.trim()){doSearch();return}
  if(added&&lastQ){markNewRecords(added);await debug('SEARCH_RERUN','자동 재검색 보류 · 새 기록 '+added+'건 · 트리거 '+reason)}
 }
+/* v1.5.22: `updated` arrives as ISO text from some collectors and as a unix
+   number from others. Printing the first ten characters of a unix value showed
+   "1712345678" in the card, which a time sort makes far more visible. */
+function dateLabel(v){const t=SimanCore.timeValue({updated:v});if(!t)return '';const d=new Date(t);return Number.isFinite(d.getTime())?d.toISOString().slice(0,10):''}
 function timeLabel(ms){if(!ms)return '';const diff=Number(ms)-Date.now();if(diff<=0)return '재시도 가능';const sec=Math.ceil(diff/1000);return '재시도까지 '+(sec>=3600?Math.floor(sec/3600)+'시간 ':'')+(sec>=60?Math.floor(sec%3600/60)+'분 ':'')+(sec%60)+'초'}
 async function renderStatus(){try{const state=await SimanStore.getStatus(),lines=[];
  for(const [p,s] of Object.entries(state.active)){lines.push(`${PROVIDERS[p]||p} · ${s.stage||'수집 중'}`);lines.push(`처리 ${s.done||0}건 · 발견 ${s.total||0}건 · 신규 완료 ${s.read||0}건 · 기존 완료 ${s.skipped||0}건 · 실패 ${s.failed||0}건`);if(s.retryAt)lines.push(timeLabel(s.retryAt));if(s.details)lines.push(s.details)}
@@ -101,6 +105,9 @@ function searchOptions(){return {mode:$('searchMode')?.value==='or'?'or':'and',
  ignoreSpace:$('optSpace')?!!$('optSpace').checked:true,
  fuzzy:$('optFuzzy')?!!$('optFuzzy').checked:false,
  exactOnly:$('optExact')?!!$('optExact').checked:false,
+ // v1.5.22: the visible control decides the order. The core default stays
+ // 'relevance' so the quality harness and find() keep measuring ranking.
+ sort:$('sort')?.value||'newest',
  perConversation:10,limit:100}}
 function rowNode(row){const div=document.createElement('div');div.className='hit';div.setAttribute('role','button');div.tabIndex=0;
  div.dataset.key=String(row.key);div.dataset.index=String(row.index);
@@ -128,11 +135,16 @@ function groupCard(g){const card=document.createElement('div');card.className='g
  const meta=document.createElement('div');meta.className='groupMeta';
  const parts=[PROVIDERS[g.provider]||g.provider];
  if(g.projectName)parts.push(g.projectName);
- parts.push('일치 '+g.messageCount+'건 / 전체 '+g.totalMessages+'건');
- if(g.updated)parts.push(String(g.updated).slice(0,10));
+ // v1.5.22: a title-only hit has no matching message. "일치 0건" read as a bug,
+ // and the card did nothing when clicked, so a conversation the reader had just
+ // found could not be opened at all.
+ if(g.messageCount)parts.push('일치 '+g.messageCount+'건 / 전체 '+g.totalMessages+'건');
+ else parts.push('제목만 일치 · 전체 '+g.totalMessages+'건');
+ const day=dateLabel(g.updated);
+ if(day)parts.push(day);
  meta.textContent=parts.join(' · ');
  head.append(title,meta);
- head.onclick=()=>{if(g.rows.length)select(g.rows[0])};
+ head.onclick=()=>openGroup(g);
  card.append(head);
  const box=document.createElement('div');box.className='groupRows';
  const INITIAL=4;
@@ -142,7 +154,16 @@ function groupCard(g){const card=document.createElement('div');card.className='g
  if(rest>0){const btn=document.createElement('button');btn.className='moreRows';
   btn.textContent='외 '+rest+'건 더 보기'+(g.rowsTruncated?' (이후 생략)':'');
   btn.onclick=()=>{for(const el of box.children)el.hidden=false;btn.remove()};card.append(btn)}
+ else if(!g.rows.length){const btn=document.createElement('button');btn.className='moreRows';
+  btn.textContent='대화 열기 (원문 '+g.totalMessages+'건)';
+  btn.onclick=()=>openGroup(g);card.append(btn)}
  return card}
+// A title-only group carries no row, so the reader is opened on the first message.
+function openGroup(g){
+ if(g.rows.length){select(g.rows[0]);return}
+ select({key:g.key,provider:g.provider,title:g.title,projectName:g.projectName||'',index:null,role:'',uid:''});
+}
+
 function doSearch(trigger='submit'){const q=$('query').value.trim();lastQ=q;const h=$('hits');const id=++searchId;
  clearNewRecordsNote();
  if(!searchReady){$('hitCount').textContent='';h.innerHTML='<div class="placeholder">저장된 원문을 아직 읽는 중입니다. 잠시 후 다시 검색하세요.</div>';return}
@@ -158,7 +179,8 @@ function doSearch(trigger='submit'){const q=$('query').value.trim();lastQ=q;cons
  void debug('SEARCH_RESULT','대화 '+res.conversations+' · 메시지 '+res.messageTotal+' · 표시제한 '+String(!!res.truncated)+' · 완화 '+String(res.relaxed||'none')+' · '+Math.round((globalThis.performance?.now?.()||Date.now())-t0)+'ms');
  hits=[];h.replaceChildren();
  const phraseN=Number(res.phraseConversations||0);
- $('hitCount').textContent='전체 '+cache.size+'개 대화 중 상위 '+res.groups.length+'개 표시 · '+res.messageTotal+'개 메시지'+(phraseN?' · 구문 일치 '+phraseN+'개 대화':'')+(res.truncated?' · 표시 제한':'');
+ const order=lastOpts.sort==='oldest'?'오래된순':lastOpts.sort==='newest'?'최신순':'관련도순';
+ $('hitCount').textContent='전체 '+cache.size+'개 대화 중 '+order+' 상위 '+res.groups.length+'개 표시 · '+res.messageTotal+'개 메시지'+(phraseN?' · 구문 일치 '+phraseN+'개 대화':'')+(res.truncated?' · 표시 제한':'');
  const note=$('queryNote');
  if(note){const bad=(res.parsed&&res.parsed.errors)||[];
   // v1.5.21: the relaxed pass is automatic, so the reader is told when the hits
@@ -186,9 +208,12 @@ async function renderReader(focusIndex,showAll){const view=$('readerContent');vi
   btn.textContent='이 대화 전체 보기 ('+all.length+'개 메시지)';
   btn.onclick=()=>renderReader(focusIndex,true);view.append(btn)}}
 async function select(row){if(!row)return;selected=row;record=cache.get(row.key);if(!record){record=await SimanStore.one(row.key);if(!record){toast('저장된 원문을 찾을 수 없습니다.');return}}
+ // v1.5.22: a title-only hit has no matching message, so it carries index=null.
+ // The reader then opens the conversation at its first message instead of failing.
+ const focus=row.index==null?(record.messages[0]?.index??0):row.index;
  $('readerTitle').textContent=record.title;$('readerSource').textContent=(PROVIDERS[record.provider]||record.provider)+(record.projectName?' / '+record.projectName:'')+' · 메시지 '+record.messages.length+'개';
- await renderReader(row.index,false);
- void debug('READER_OPEN',(PROVIDERS[record.provider]||record.provider)+' · 메시지 '+record.messages.length+'건 · 위치 '+(Number(row.index)+1)+' · complete='+String(!!record.complete)+' · resync='+String(!!record.needsResync),'INFO',record.provider);
+ await renderReader(focus,false);
+ void debug('READER_OPEN',(PROVIDERS[record.provider]||record.provider)+' · 메시지 '+record.messages.length+'건 · 위치 '+(Number(focus)+1)+' · complete='+String(!!record.complete)+' · resync='+String(!!record.needsResync),'INFO',record.provider);
  for(const id of ['copyMessage','copyChat','openOriginal'])$(id).disabled=false;
  [...$('hits').querySelectorAll('.hit')].forEach(div=>div.classList.toggle('selected',div.dataset.key===String(row.key)&&Number(div.dataset.index)===Number(row.index)));}
 async function copy(value){try{await navigator.clipboard.writeText(value);toast('복사했습니다.')}catch(e){toast('클립보드 복사 실패: '+e.message)}}
@@ -552,7 +577,7 @@ queryInput.addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;
  e.preventDefault();doSearch();
 });
-$('search').onclick=doSearch;$('provider').onchange=doSearch;$('role').onchange=doSearch;
+$('search').onclick=doSearch;$('provider').onchange=doSearch;$('role').onchange=doSearch;$('sort').onchange=doSearch;
 async function importRecords(records){let n=0;for(const r of records){if(!SimanStore.valid(r))continue;n++;await SimanStore.save(r)}return n}
 $('importFile').onchange=async e=>{let count=0,errors=[];for(const f of e.target.files){try{let arr=[];if(/\.zip$/i.test(f.name)){const zip=await JSZip.loadAsync(f);for(const z of Object.values(zip.files)){if(z.dir||!/(?:conversation|chat|history|siman|gemini|myactivity).*\.json$/i.test(z.name)||/node_modules|__MACOSX/i.test(z.name))continue;let raw=JSON.parse(await z.async('string'));arr.push(...(Array.isArray(raw?.simanRecords)?raw.simanRecords:SimanCore.parseImport(raw,z.name)))}}
  else{const raw=JSON.parse(await f.text());arr=Array.isArray(raw?.simanRecords)?raw.simanRecords:SimanCore.parseImport(raw,f.name)}count+=await importRecords(arr)}catch(err){errors.push(f.name+': '+err.message)}}await loadRecords('import',true);toast('원문 가져오기: '+count+'개'+(errors.length?' / 오류 '+errors.slice(0,2).join('; '):''));e.target.value=''};
