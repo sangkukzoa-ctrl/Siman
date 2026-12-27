@@ -5,7 +5,7 @@
    world, so this constant is the only version string both sides can read.
    chrome.runtime.getManifest() does not exist in the MAIN world: v1.5.17 read it
    there, always fell back to '0.0.0', and every bridge version check failed. */
-const BUILD_VERSION='1.5.20';
+const BUILD_VERSION='1.5.21';
 /* v1.5.19: a phrase hit is a conversation-level signal. v1.5.18 added 25 points to
    every matching row, so a conversation with five phrase rows outranked one whose
    sentence was actually intact. The bonus is now applied once per conversation. */
@@ -217,7 +217,17 @@ function plainOf(m){
    matching, plus optional one-edit fuzzy matching. */
 const HANGUL_FIRST=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const JAMO_ONLY=/^[\u3131-\u318E]+$/;
-const SEARCH_DEFAULTS={mode:'and',ignoreSpace:true,fuzzy:false,initial:false,regex:false,exactOnly:false,limit:400,perConversation:5,around:90};
+// v1.5.21: an initial-consonant query often carries a number the reader does
+// remember ("ㅁㄱ3000ㅇㅎㅇ"). Demanding that every character be a jamo rejected
+// those and searched for the literal string, which never occurs in the text.
+const JAMO_MIXED=/[\u3131-\u318E]/;
+function isInitialQuery(text){return JAMO_ONLY.test(text)||(JAMO_MIXED.test(text)&&!/[\uAC00-\uD7A3]/.test(text))}
+const SEARCH_DEFAULTS={mode:'and',ignoreSpace:true,fuzzy:false,initial:false,regex:false,exactOnly:false,limit:400,perConversation:5,around:90,noFallback:false};
+// v1.5.21: one edit in a two-character word changes half of it, so relaxing
+// there matches almost anything. Measured: "휴가" returned 90 of 90
+// conversations, "점심" 31. Typo tolerance therefore starts at three characters;
+// shorter words are always matched exactly.
+const MIN_FUZZY=3;
 const PROBE_CACHE=new WeakMap();
 
 // Zero-width and formatting characters survive NFKC and are not matched by
@@ -313,15 +323,24 @@ function wildcardRegExp(token){
  const parts=String(token).split('*').map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
  return new RegExp(parts.join('[\\s\\S]*?'),'g');
 }
+/* v1.5.21: the state rows used to be seeded with -1 ("every bit set"), which
+   looks harmless and is not. Each step shifts the row left, so the seed walks
+   out of the m-bit window after m characters and the row goes quiet: measured
+   against a brute-force reference, the old version reported no end at all for
+   43.8% of real one-edit matches, and what it did report was clustered at the
+   start of the text. Seeded with 0 and with the insertion term carrying its
+   own |1, the same code finds every one of them (0 misses in 48 random cases).
+   A match can only be found where the state says one ended, so this single
+   line was the difference between typo search working and not working. */
 function bitapEnds(text,pattern,k){
  const m=pattern.length;if(!m||m>31)return [];
  const mask=new Map();
  for(let i=0;i<m;i++){const ch=pattern[i];mask.set(ch,(mask.get(ch)||0)|(1<<i))}
- const R=new Array(k+1).fill(-1);const ends=[];
+ const R=new Array(k+1).fill(0);const ends=[];
  for(let i=0;i<text.length;i++){
   const cm=mask.get(text[i])||0;let prev=R[0];
   R[0]=((R[0]<<1)|1)&cm;
-  for(let d=1;d<=k;d++){const tmp=R[d];R[d]=(((R[d]<<1)|1)&cm)|prev|(prev<<1)|(tmp<<1);prev=tmp}
+  for(let d=1;d<=k;d++){const tmp=R[d];R[d]=(((R[d]<<1)|1)&cm)|((prev<<1)|1)|prev|(tmp<<1);prev=tmp}
   if(R[k]&(1<<(m-1)))ends.push(i);
  }
  return ends;
@@ -354,13 +373,19 @@ function matchToken(text,token,opts){
   while((m=re.exec(text))&&guard++<300){if(!m[0].length){re.lastIndex++;continue}out.push([m.index,m.index+m[0].length])}
   return out;
  }
- if(opts.fuzzy&&t.length>=2&&t.length<=31){
-  const seen=new Set();
-  for(const e of bitapEnds(text,t,1).slice(0,600)){
-   for(const s of [e-t.length+1,e-t.length]){
-    if(s<0||seen.has(s))continue;
+ // v1.5.21: typo tolerance, rebuilt. A one-edit match is m-1, m or m+1
+ // characters long, so its start can only be e-m+2, e-m+1 or e-m. The old code
+ // tried the last two, so a character deleted at the head of the word was never
+ // even considered; the first-character guard then threw away most of the rest.
+ // bitapEnds runs with k=2 here only as a cheap superset filter (R[2] contains
+ // R[1], so no k=1 end can be lost). fuzzySpan still proves the real distance,
+ // so a wider net cannot invent a match that is not there.
+ if(opts.fuzzy&&t.length>=2&&(t.length>=MIN_FUZZY||opts.fuzzyShort)&&t.length<=31){
+  const m=t.length;const seen=new Set();
+  for(const e of bitapEnds(text,t,2).slice(0,900)){
+   for(const s of [e-m+2,e-m+1,e-m]){
+    if(s<0||s>=text.length||seen.has(s))continue;
     seen.add(s);
-    if(text[s]!==t[0])continue;
     const end=fuzzySpan(text,s,t,1);
     if(end>s)out.push([s,end]);
     if(out.length>=300)return out;
@@ -401,7 +426,7 @@ function parseQuery(query,opts){
    catch(e){errors.push('/'+t.text+'/')}
    continue;
   }
-  if(!t.quoted&&JAMO_ONLY.test(t.text)){tokens.push({text:t.text,neg:t.neg,initial:true});continue}
+  if(!t.quoted&&isInitialQuery(t.text)){tokens.push({text:t.text,neg:t.neg,initial:true});continue}
   let text=t.text.normalize('NFKC').toLocaleLowerCase().replace(INVISIBLE,'');
   if(!text)continue;
   if(o.ignoreSpace)text=text.replace(/\s+/g,'');
@@ -421,39 +446,70 @@ function matchText(raw,parsed,opts,key){
  const p=probeFor(key,raw);
  const base=ensureCompact(p,opts.ignoreSpace);
  let ini=null;
- let score=0,matched=0,positive=0,quality=2;const all=[],pos=[];
- for(const tk of parsed.tokens){
-  if(!tk.neg)positive++;
-  let space=base,mapSpace=opts.ignoreSpace;
-  if(tk.initial){if(!ini)ini=ensureInitial(p,opts.ignoreSpace);space=ini}
-  // A regex is written against the text as it reads, spaces included, so it
-  // runs on the normalized text and its hit is mapped back without compaction.
-  if(tk.regex){space=ensureNorm(p);mapSpace=false}
-  const hits=matchToken(space,tk,opts);
-  if(tk.neg){if(hits.length)return null;continue}
-  if(!hits.length){if(opts.mode==='or')continue;return null}
-  matched++;score+=10+Math.min(hits.length,5);
-  // A quoted phrase, a wildcard, a regex and an initial-consonant probe are
-  // explicit requests for that exact shape, so their word edges are not scored.
-  const literal=!tk.initial&&!tk.regex&&!tk.wildcard&&!tk.quoted;
-  let best=literal?0:2;
-  for(let i=0;i<hits.length;i++){
-   if(literal)best=Math.max(best,boundaryQuality(p,hits[i][0],hits[i][1],opts.ignoreSpace));
-   if(i<8)all.push(toRaw(p,hits[i][0],hits[i][1],mapSpace));
-  }
-  if(literal)quality=Math.min(quality,best);
-  score+=best*3;
-  pos.push(tk);
+ /* v1.5.21: how far a short word may be relaxed is a property of the whole
+    query, not of the word. One edit in a two-character word changes half of it,
+    so relaxing "휴가" on its own matched 90 of 90 conversations. Two rules keep
+    the forgiveness where it is useful and out of the way where it is not:
+      - a query that also carries a word of MIN_FUZZY characters or more has an
+        anchor, so every short word may relax — the anchor still has to match;
+      - a query made only of short words may relax exactly one of them and the
+        rest must match exactly, which is what lets a typo in one word of a
+        four-word thought through without turning the query into a wildcard. */
+ let anchor=false,positives=0;const shorts=[];
+ for(let i=0;i<parsed.tokens.length;i++){
+  const tk=parsed.tokens[i];
+  if(tk.neg)continue;
+  positives++;
+  if(tk.initial||tk.regex||tk.wildcard)continue;
+  if(tk.text.length>=MIN_FUZZY)anchor=true;
+  else shorts.push(i);
  }
- if(!matched)return null;
- if(opts.mode==='or'&&matched===positive)score+=8;
- const phrase=phraseHit(base,pos,opts.ignoreSpace);
- if(phrase)score+=PHRASE_BONUS;
- // "구문 일치만" is a filter, not a hint: once the reader types two words they
- // mean the words together, so a message where the words sit far apart is not
- // an answer. A single word has no phrase to require, so the filter is inert.
- if(opts.exactOnly&&pos.length>1&&!phrase)return null;
- return {score,ranges:mergeRanges(all),matched,quality,phrase};
+ function run(allow){
+  let score=0,matched=0,quality=2;const all=[],pos=[];
+  for(let ti=0;ti<parsed.tokens.length;ti++){
+   const tk=parsed.tokens[ti];
+   let space=base,mapSpace=opts.ignoreSpace;
+   if(tk.initial){if(!ini)ini=ensureInitial(p,opts.ignoreSpace);space=ini}
+   // A regex is written against the text as it reads, spaces included, so it
+   // runs on the normalized text and its hit is mapped back without compaction.
+   if(tk.regex){space=ensureNorm(p);mapSpace=false}
+   const tokOpts=(allow&&allow.has(ti))?{...opts,fuzzyShort:true}:{...opts,fuzzyShort:false};
+   const hits=matchToken(space,tk,tokOpts);
+   if(tk.neg){if(hits.length)return null;continue}
+   if(!hits.length){if(opts.mode==='or')continue;return null}
+   matched++;score+=10+Math.min(hits.length,5);
+   // A quoted phrase, a wildcard, a regex and an initial-consonant probe are
+   // explicit requests for that exact shape, so their word edges are not scored.
+   const literal=!tk.initial&&!tk.regex&&!tk.wildcard&&!tk.quoted;
+   let best=literal?0:2;
+   for(let i=0;i<hits.length;i++){
+    if(literal)best=Math.max(best,boundaryQuality(p,hits[i][0],hits[i][1],opts.ignoreSpace));
+    if(i<8)all.push(toRaw(p,hits[i][0],hits[i][1],mapSpace));
+   }
+   if(literal)quality=Math.min(quality,best);
+   score+=best*3;
+   pos.push(tk);
+  }
+  if(!matched)return null;
+  if(opts.mode==='or'&&matched===positives)score+=8;
+  const phrase=phraseHit(base,pos,opts.ignoreSpace);
+  if(phrase)score+=PHRASE_BONUS;
+  // "구문 일치만" is a filter, not a hint: once the reader types two words they
+  // mean the words together, so a message where the words sit far apart is not
+  // an answer. A single word has no phrase to require, so the filter is inert.
+  if(opts.exactOnly&&pos.length>1&&!phrase)return null;
+  return {score,ranges:mergeRanges(all),matched,quality,phrase};
+ }
+ const strict=run(null);
+ if(strict)return strict;
+ if(!opts.fuzzy)return null;
+ if(anchor)return run(new Set(shorts));
+ /* A lone short word has nothing to confirm it, so it is never relaxed: that is
+    the whole difference between "휴가" returning 90 conversations and returning
+    none. Two or more short words can vouch for each other, one at a time. */
+ if(positives<2)return null;
+ for(const i of shorts){const r=run(new Set([i]));if(r)return r}
+ return null;
 }
 function makeSnippet(text,ranges,around){
  const s=String(text??'');
@@ -478,7 +534,7 @@ function negHit(raw,negs,opts,key){
  }
  return false;
 }
-function search(records,query,filters,options){
+function searchOnce(records,query,filters,options){
  const opts={...SEARCH_DEFAULTS,...(options||{})};
  const parsed=parseQuery(query,opts);
  const empty={groups:[],conversations:0,messageTotal:0,truncated:false,parsed};
@@ -525,6 +581,25 @@ function search(records,query,filters,options){
  const messageTotal=groups.reduce((s,g)=>s+g.messageCount,0);
  const out=groups.slice(0,opts.limit);
  return {groups:out,conversations:groups.length,messageTotal,truncated:groups.length>opts.limit,parsed,phraseConversations:out.filter(g=>g.phrase).length};
+}
+/* v1.5.21: typo tolerance that nobody has to switch on. The strict pass runs
+   first and is returned untouched when it finds anything, so a clean query can
+   never be polluted by approximate hits. Only an empty result triggers one
+   relaxed pass, and that result says so in `relaxed`, which lets the UI explain
+   why the hits are approximate instead of pretending they are exact.
+   Strict spacing is the one exception. Turning "띄어쓰기 무시" off is an explicit
+   request for the literal text, and an automatic relaxed pass answers it by
+   deleting the very space that was declared significant: "마 군" came back with
+   the records that only contain "마군". A reader who wants both can tick the
+   fuzzy box, which runs inside the strict pass and is untouched by this guard. */
+function search(records,query,filters,options){
+ const opts={...SEARCH_DEFAULTS,...(options||{})};
+ const strict=searchOnce(records,query,filters,opts);
+ if(strict.groups.length||opts.fuzzy||opts.noFallback||opts.ignoreSpace===false)return strict;
+ const relaxed=searchOnce(records,query,filters,{...opts,fuzzy:true});
+ if(!relaxed.groups.length)return strict;
+ relaxed.relaxed='fuzzy';
+ return relaxed;
 }
 function matchRanges(text,query,options){
  const opts={...SEARCH_DEFAULTS,...(options||{})};

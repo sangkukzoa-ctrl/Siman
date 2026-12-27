@@ -45,9 +45,13 @@ assert.deepEqual(keys(C.search(records,'/마군|마굼/')).sort(),['a','b','d'],
 // 5. Korean initial consonants
 assert.deepEqual(keys(C.search(records,'ㅁㄱ')).sort(),['a','b','d'],'initial-consonant search; order among equal scores is not asserted');
 
-// 6. fuzzy (one edit) only when enabled
+// 6. fuzzy (one edit) only when enabled, and never for a lone two-character word
 assert.deepEqual(keys(C.search(records,'마굼')),['d']);
-assert.deepEqual(keys(C.search(records,'마군',null,{fuzzy:true})).sort(),['a','b','d']);
+assert.deepEqual(keys(C.search(records,'마군',null,{fuzzy:true})).sort(),['a','b'],'a lone two-character word is not relaxed: one edit would change half of it');
+assert.deepEqual(keys(C.search(records,'백절불구',null,{fuzzy:true})),['b'],'a word of three or more characters still forgives one edit');
+const auto=C.search(records,'백절불구');
+assert.deepEqual(keys(auto),['b'],'the automatic relaxed pass still answers a long-word typo');
+assert.equal(auto.relaxed,'fuzzy','the automatic pass reports itself as relaxed');
 
 // 7. title match ranks first and is flagged
 const t=C.search(records,'백절불굴');

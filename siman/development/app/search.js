@@ -7,7 +7,7 @@ const applyParams=new URLSearchParams(location.search);
 // v1.5.15: the v1.5.14 one-shot URL shape stays valid. An installer that is
 // already on disk may still open the older URL after the files were replaced,
 // and the v1.5.14 regression suite pins that legacy handshake.
-const APPLY_VERSIONS=['1.5.14','1.5.15','1.5.16','1.5.17','1.5.18','1.5.19','1.5.20'];
+const APPLY_VERSIONS=['1.5.14','1.5.15','1.5.16','1.5.17','1.5.18','1.5.19','1.5.20','1.5.21'];
 if(applyParams.get('siman_auto_apply')==='1'){
  (async()=>{
   const version=String(applyParams.get('version')||'');
@@ -155,15 +155,19 @@ function doSearch(trigger='submit'){const q=$('query').value.trim();lastQ=q;cons
  if(id!==searchId)return;
  // v1.5.17 diagnostics: shape only. The query text itself is never written to the log.
  void debug('SEARCH_SUBMIT','트리거 '+trigger+' · 질의 '+q.length+'자 · 토큰 '+q.split(/\s+/).filter(Boolean).length+'개 · 옵션 '+(flags||'기본')+' · 대상 '+cache.size+'건');
- void debug('SEARCH_RESULT','대화 '+res.conversations+' · 메시지 '+res.messageTotal+' · 표시제한 '+String(!!res.truncated)+' · '+Math.round((globalThis.performance?.now?.()||Date.now())-t0)+'ms');
+ void debug('SEARCH_RESULT','대화 '+res.conversations+' · 메시지 '+res.messageTotal+' · 표시제한 '+String(!!res.truncated)+' · 완화 '+String(res.relaxed||'none')+' · '+Math.round((globalThis.performance?.now?.()||Date.now())-t0)+'ms');
  hits=[];h.replaceChildren();
  const phraseN=Number(res.phraseConversations||0);
  $('hitCount').textContent='전체 '+cache.size+'개 대화 중 상위 '+res.groups.length+'개 표시 · '+res.messageTotal+'개 메시지'+(phraseN?' · 구문 일치 '+phraseN+'개 대화':'')+(res.truncated?' · 표시 제한':'');
  const note=$('queryNote');
  if(note){const bad=(res.parsed&&res.parsed.errors)||[];
-  note.textContent=bad.length?'해석할 수 없는 정규식: '+bad.join(', '):'';note.hidden=!bad.length}
+  // v1.5.21: the relaxed pass is automatic, so the reader is told when the hits
+  // are approximate instead of being left to wonder why they look odd.
+  const relaxedNote=res.relaxed==='fuzzy'?'정확히 일치하는 결과가 없어 오타 허용으로 다시 찾았습니다.':'';
+  const noteText=bad.length?'해석할 수 없는 정규식: '+bad.join(', '):relaxedNote;
+  note.textContent=noteText;note.hidden=!noteText}
  if(!res.groups.length){const div=document.createElement('div');div.className='placeholder small';
-  div.textContent=cache.size?'일치하는 문장이 없습니다. 검색어를 줄이거나 퍼지 검색을 켜 보세요.':'저장된 원문이 없습니다. 왼쪽 서비스 전체 수집을 먼저 실행하세요.';h.append(div);return}
+  div.textContent=cache.size?'일치하는 문장이 없습니다. 검색어를 줄이거나 다른 단어로 찾아보세요.':'저장된 원문이 없습니다. 왼쪽 서비스 전체 수집을 먼저 실행하세요.';h.append(div);return}
  const fragment=document.createDocumentFragment();
  for(const g of res.groups)fragment.append(groupCard(g));
  h.append(fragment)}

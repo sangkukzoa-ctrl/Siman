@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "심안 (心眼) — AI 대화 통합 검색",
   "short_name": "심안 心眼",
-  "version": "1.5.20",
-  "description": "심안 v1.5.20 — ChatLLM 목록 완결성 동적 판정, 페이지 수집 한도 확대, 완료 표시 정합, 와일드카드·정규식·초성·퍼지 검색",
+  "version": "1.5.21",
+  "description": "심안 v1.5.21 — 오타 허용 자동 폴백, 두 글자 단어 소음 차단, 초성+숫자 질의, 비트ap 완전 탐색",
   "minimum_chrome_version": "130",
   "permissions": [
     "storage",

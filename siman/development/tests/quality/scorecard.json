@@ -1,0 +1,91 @@
+{
+  "corpus": {
+    "records": 90,
+    "needles": 30,
+    "queries": 210
+  },
+  "overall": {
+    "recall5": 1,
+    "mrr": 0.9936507936507936
+  },
+  "perKind": {
+    "exact": {
+      "n": 30,
+      "recall1": 1,
+      "recall5": 1,
+      "recall10": 1,
+      "mrr": 1,
+      "misses": []
+    },
+    "nospace": {
+      "n": 30,
+      "recall1": 1,
+      "recall5": 1,
+      "recall10": 1,
+      "mrr": 1,
+      "misses": []
+    },
+    "substring": {
+      "n": 30,
+      "recall1": 0.9666666666666667,
+      "recall5": 1,
+      "recall10": 1,
+      "mrr": 0.9777777777777777,
+      "misses": []
+    },
+    "typo": {
+      "n": 30,
+      "recall1": 1,
+      "recall5": 1,
+      "recall10": 1,
+      "mrr": 1,
+      "misses": []
+    },
+    "initial": {
+      "n": 30,
+      "recall1": 1,
+      "recall5": 1,
+      "recall10": 1,
+      "mrr": 1,
+      "misses": []
+    },
+    "wildcard": {
+      "n": 30,
+      "recall1": 0.9666666666666667,
+      "recall5": 1,
+      "recall10": 1,
+      "mrr": 0.9777777777777777,
+      "misses": []
+    },
+    "quoted": {
+      "n": 30,
+      "recall1": 1,
+      "recall5": 1,
+      "recall10": 1,
+      "mrr": 1,
+      "misses": []
+    }
+  },
+  "fragmentation": {
+    "checks": 210,
+    "bad": 0,
+    "rate": 0,
+    "samples": []
+  },
+  "negatives": {
+    "total": 9,
+    "falsePositives": 0,
+    "samples": []
+  },
+  "phraseProbe": {
+    "looseKeys": [
+      "p2"
+    ],
+    "strictKeys": [
+      "p2"
+    ],
+    "strictFirst": "p2"
+  },
+  "version": "1.5.21",
+  "generated": "2026-12-27T09:27:54.205Z"
+}
