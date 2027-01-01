@@ -320,6 +320,7 @@ jobs:
 
       - name: First-install automatic registration in a fresh Chrome profile (R16)
         shell: pwsh
+        timeout-minutes: 8
         env:
           CHROME_FOR_TESTING: ${{ steps.chrome-test.outputs.chrome-path }}
         run: |
@@ -337,7 +338,13 @@ jobs:
           $reg='HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe'
           New-Item $reg -Force | Out-Null
           Set-Item -Path $reg -Value $chrome
-          $register=Start-Process -FilePath $exe -ArgumentList '--register-browser','chrome' -PassThru -Wait
+          # PowerShell 7 -Wait also waits for descendant processes, and the installer leaves the
+          # browser it opened running, so -Wait would never return. Wait for the installer only.
+          $register=Start-Process -FilePath $exe -ArgumentList '--register-browser','chrome' -PassThru
+          if(!$register.WaitForExit(180000)){
+            try{$register.Kill($true)}catch{}
+            throw 'Automatic first-install registration did not finish within 180 seconds'
+          }
           if(Test-Path $log){Get-Content $log -Tail 25 | Write-Host}
           if($register.ExitCode -ne 0){throw "Automatic first-install registration failed: $($register.ExitCode)"}
           if(!(Select-String -LiteralPath $log -Pattern 'AUTO REGISTER: confirmed' -Quiet)){throw 'Installer did not log a confirmed automatic registration'}
