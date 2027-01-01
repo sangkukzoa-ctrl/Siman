@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-27",
+  "as_of": "2027-01-02",
   "timezone": "Asia/Seoul",
   "project": "심안(心眼) / Siman",
   "publisher": "2bornot",
   "requested_action": "Approved: v1.5.22 result sorting (newest-first default, oldest-first, relevance), sorting before the 100-result cap, storedAt fallback for a missing updated value, numeric timestamp parsing, and opening a conversation matched only by its title. No commit to main.",
-  "task_status": "v1522_released",
-  "next_task": "SIMAN-V1522-USER-VERIFY",
+  "task_status": "v1523_released",
+  "next_task": "SIMAN-V1523-USER-VERIFY",
   "approved_active_development_tasks": [],
   "normal_chat_only": true,
   "agent_allowed": false,
@@ -61,39 +61,39 @@
     "baseline_manifest_v1522_scope": "all siman/** blobs (163) plus HANDOFF/production_workflows/** (22); generated from the Git blobs of the code commit, not from a working tree. STATE.json, TASKS.md and the root README.md stay outside the manifest so they can be updated without breaking the baseline"
   },
   "release": {
-    "version": "1.5.22",
-    "installer_revision": 15,
-    "tag": "siman-v1.5.22",
-    "release_id": 499861262,
+    "version": "1.5.23",
+    "installer_revision": 16,
+    "tag": "siman-v1.5.23",
+    "release_id": 506663361,
     "fixed_tag": "siman-beta",
     "fixed_release_id": 480049103,
-    "url": "https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.22",
+    "url": "https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.23",
     "beta_url": "https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-beta",
     "exe_url": "https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/SimanSetup.exe",
     "zip_url": "https://github.com/sangkukzoa-ctrl/Siman/releases/download/siman-beta/Siman-Windows.zip",
-    "build_run": "https://github.com/sangkukzoa-ctrl/Siman/actions/runs/52149171286",
-    "build_commit": "264924c206342f537230850c675e1608e43f1678",
+    "build_run": "https://github.com/sangkukzoa-ctrl/Siman/actions/runs/53165336325",
+    "build_commit": "e7379b105c4df6c767125b899815c796e0b394aa",
     "published": true,
     "prerelease": false,
     "fixed_pointer_prerelease": false,
     "asset_sha256": {
-      "exe": "87d43451ac4552c152154ec4f77c999b2aa77e6156474b12082b84cfc93ef634",
-      "windows_zip": "c90e5ae5b558824d181f040464be39a8db0d09d1fb520e4c63ba6537b0054495",
-      "source_zip": "645007002237561f7aec0978c72e998d7472c4c8b7ae07d5a1d27a7010b94bcc",
-      "webstore_zip": "360856ac8f0d40018a8347ec131ac4a45041cfca31329c361d448f59a516612d"
+      "exe": "eec9c90e13546f29e0cd10ed536fc511ed539fa1886d6f2da8e1148b596d7486",
+      "windows_zip": "675fa03cf57a1ef68db14ada0033c1cefb5c679520aa99f5d014c375fa3d2097",
+      "source_zip": "13e4b0a0853a0150b93c882c005877ff8f2b1e3dae66c51c19bf7b21e762cf4a",
+      "webstore_zip": "d87c59597c3b1f1d0fefc1e24e9428f621624921beeb9653d79bcde262d61664"
     },
     "asset_sizes": {
-      "SimanSetup.exe": 209920,
-      "Siman-Windows.zip": 190149,
-      "Siman_SOURCE.zip": 309389,
-      "Siman_WEBSTORE.zip": 130504,
+      "SimanSetup.exe": 215040,
+      "Siman-Windows.zip": 192250,
+      "Siman_SOURCE.zip": 317728,
+      "Siman_WEBSTORE.zip": 130520,
       "SHA256SUMS-LATEST.txt": 333,
-      "BETA_RELEASE_NOTES.md": 5091
+      "BETA_RELEASE_NOTES.md": 5080
     },
     "versioned_and_fixed_asset_digests_equal": true,
     "fixed_pointer_assets_replaced": true,
     "fixed_pointer_asset_count": 6,
-    "anonymous_download_verified": "all six siman-beta assets downloaded anonymously after the swap: SimanSetup.exe 209,920 bytes sha256 87d43451..., Siman-Windows.zip 190,149 bytes sha256 c90e5ae5..., Siman_SOURCE.zip 309,389 bytes sha256 64500700..., Siman_WEBSTORE.zip 130,504 bytes sha256 360856ac..., SHA256SUMS-LATEST.txt 333 bytes sha256 148a68a0..., BETA_RELEASE_NOTES.md 5,091 bytes sha256 4c4368f0...; every digest equals the versioned release asset digest",
+    "anonymous_download_verified": "all six siman-beta assets downloaded anonymously after the swap: SimanSetup.exe 215,040 bytes sha256 eec9c90e..., Siman-Windows.zip 192,250 bytes sha256 675fa03c..., Siman_SOURCE.zip 317,728 bytes sha256 13e4b0a0..., Siman_WEBSTORE.zip 130,520 bytes sha256 d87c5959..., SHA256SUMS-LATEST.txt 333 bytes sha256 602c97b5..., BETA_RELEASE_NOTES.md 5,080 bytes sha256 b5d736d4...; every digest equals the versioned release asset digest",
     "fixed_tag_note": "the siman-beta git tag is unchanged and still targets main; only the release title, body and six assets were replaced, which is the established fixed-link practice",
     "auto_update_channel": "none; SimanSetup.cs has no network update check, so publishing does not push to existing users"
   },
@@ -194,6 +194,19 @@
       "Windows EXE compile, first install, in-place update, repeated installation",
       "Chrome for Testing lifecycle step PASS",
       "candidate-only artifact, no publication from CI"
+    ],
+    "windows_ci_v1523": "success",
+    "windows_ci_run_v1523": "53165336325",
+    "windows_ci_commit_v1523": "e7379b105c4df6c767125b899815c796e0b394aa",
+    "windows_ci_artifact_v1523": "Siman-Handoff-v1.5.23-Windows-CI (793,744 bytes, artifact id 18411432809)",
+    "windows_ci_checks_v1523": [
+      "PASS: 187 exact Git blobs; development tree 70728fc9359e...; manifest BASELINE_MANIFEST_v1523.json",
+      "PASS: version 1.5.23 consistent across core.js, manifest.json, search.html and SimanSetup.cs",
+      "27 Node regression suites PASS (the workflow log reports twenty-seven)",
+      "Windows EXE compile, first install, in-place upgrade, user file preservation and repeated update",
+      "Chrome for Testing lifecycle step PASS",
+      "R16: first-install automatic registration in a fresh Chrome profile PASS (AUTO REGISTER: confirmed, extension ID aoiihfkacidmiggdebbfmbehnjodlian, profile root Google\\Chrome for Testing\\User Data)",
+      "candidate-only artifact, no publication from CI"
     ]
   },
   "last_user_log": {
@@ -233,7 +246,7 @@
     }
   },
   "unresolved": [
-    "User-side real Chrome install of v1.5.22: confirm BROWSER RELOADED ACK, same extension ID, preserved local archive, the sort selector (newest default, oldest, relevance) changing the result order, and the 'open conversation' action on a title-only match",
+    "User-side real Chrome install of v1.5.23: confirm the installer registers the extension automatically on a first install (or falls back to the 4-step guide), the --register-browser return codes (0 success, 7 automatic registration failed, 4 wrong browser name), and that an existing registration is left alone so the update path is unchanged",
     "The v1.5.21 build is content-reproducible but not byte-reproducible: two CI runs on adjacent commits differ only in ZIP entry timestamps and the PE TimeDateStamp (92 of 208,384 bytes in SimanSetup.exe). If byte-identical rebuilds are ever needed, the packaging step must pin timestamps",
     "Confirm on real archives that the ChatLLM 301-record freeze is gone and the account list now reports completion from the replay result rather than an estimate",
     "Confirm the completion badge no longer claims complete when stored originals are missing or partial",
@@ -261,10 +274,11 @@
     "raw_private_logs_included": false,
     "session_4": "2026-12-13 onward, ChatLLM session: v1.5.20 collector completeness, repository split to sangkukzoa-ctrl/Siman, fixed-link repair and publication",
     "session_5": "2026-12-27 onward, ChatLLM session: v1.5.21 search-quality work, the measured harness, the discovery that the v1520 baseline was generated from a working tree rather than from Git blobs, the v1.5.21 publication, the fixed siman-beta pointer swap, and the measurement that explains why two CI runs differ",
-    "session_6": "2026-12-27 later ChatLLM session: v1.5.22 result sorting (newest-first default, oldest-first, relevance), sorting before the result cap, storedAt fallback and numeric timestamp parsing, opening a conversation matched only by its title, the v1.5.22 release and the fixed siman-beta pointer swap"
+    "session_6": "2026-12-27 later ChatLLM session: v1.5.22 result sorting (newest-first default, oldest-first, relevance), sorting before the result cap, storedAt fallback and numeric timestamp parsing, opening a conversation matched only by its title, the v1.5.22 release and the fixed siman-beta pointer swap",
+    "session_7": "2027-01-01 ChatLLM session: v1.5.23 first-install automatic registration (R16) — installer browser selection, automatic registration attempt with profile verification, --register-browser, Chrome for Testing profile discovery, the v1.5.23 release and the fixed siman-beta pointer swap"
   },
-  "release_authorization": "GRANTED for siman-v1.5.16 as a full (non-prerelease) release and for overwriting the fixed siman-beta pointer assets; re-affirmed for siman-v1.5.22 as a full release with the fixed siman-beta pointer overwritten. Production main remains untouched.",
-  "next_action": "User-side real Chrome check of v1.5.22 (BROWSER RELOADED ACK, same extension ID, preserved local archive, sort selector behaviour, title-only conversation opening), then the remaining unresolved items. No further code change is approved.",
+  "release_authorization": "GRANTED for siman-v1.5.16 as a full (non-prerelease) release and for overwriting the fixed siman-beta pointer assets; re-affirmed for siman-v1.5.22 as a full release with the fixed siman-beta pointer overwritten. Production main remains untouched. Re-affirmed for siman-v1.5.23 as a full release with the fixed siman-beta pointer overwritten. Production main remains untouched.",
+  "next_action": "User-side real Chrome check of v1.5.23 (first-install automatic registration in a fresh profile, --register-browser return codes, existing-user update path unchanged), then the remaining unresolved items. No further code change is approved.",
   "development_v1514": {
     "version": "1.5.14",
     "installer_revision": 12,
@@ -1101,6 +1115,131 @@
     ],
     "sha256sums_format": "four lines, 64 hex + two spaces + filename + newline; 333 bytes, the same length as the v1.5.21 file",
     "blog_note": "the Naver post points at the fixed siman-beta URLs, so the post body needs no edit; the fixed URLs now serve v1.5.22 bytes",
+    "auto_update_channel": "none; SimanSetup.cs has no network update check, so publishing does not push to existing users",
+    "main_untouched": "Siman made no commit to main."
+  },
+  "development_v1523": {
+    "version": "1.5.23",
+    "installer_revision": 16,
+    "published": true,
+    "branch": "siman-v1523/2026-12-28",
+    "base_commit": "abe85810d7f9",
+    "scope": [
+      "installer: on a first install the installer now registers the extension in the browser itself — opens the extensions page, turns on developer mode, loads the unpacked extension and enters the install path in the folder picker",
+      "installer: registration is judged by whether the extension actually landed in the browser profile (extension ID computed from the install path), not by whether the UI steps ran; the window shows '최초 설치 완료 ✓ · Chrome 자동 등록' and closes itself after 1.8 seconds when started by double-click",
+      "installer: when automatic registration is not confirmed the existing 4-step manual guide is shown unchanged, so the manual path is never removed",
+      "installer: browser choice follows the Windows default browser when both Chrome and Edge are installed, and picks the single installed one otherwise",
+      "installer: the 'Chrome 등록하기' / 'Edge 등록하기' buttons also try automatic registration first and only fall back to copying the install path to the clipboard",
+      "installer: SimanSetup.exe --register-browser chrome|msedge registers only; return codes 0 success, 7 automatic registration failed, 4 wrong browser name",
+      "installer: browser extension discovery now also looks in Google\\Chrome for Testing\\User Data so CI can verify first-install registration with a real Chrome",
+      "search: search.js accepts the v1.5.23 reload handshake",
+      "tests: v1523_installer.test.cjs (13 checks) pins version consistency, installer revision 16, C# 5 syntax, command-line return codes, registration order and the failure fallback",
+      "docs: RELEASE_NOTES_v1.5.23.md, BLOG_UPDATE_COPY.txt and README_INSTALL_BETA.txt updated"
+    ],
+    "changed_files": [
+      ".github/workflows/siman-handoff-ci.yml",
+      "siman/development/BLOG_UPDATE_COPY.txt",
+      "siman/development/README_INSTALL_BETA.txt",
+      "siman/development/app/core.js",
+      "siman/development/app/manifest.json",
+      "siman/development/app/search.html",
+      "siman/development/app/search.js",
+      "siman/development/installer/SimanSetup.cs"
+    ],
+    "added_files": [
+      "HANDOFF/BASELINE_MANIFEST_v1523.json",
+      "siman/development/RELEASE_NOTES_v1.5.23.md",
+      "siman/development/tests/v1523_installer.test.cjs"
+    ],
+    "local_suite": "27 Node regression suites pass (CI step 6; the workflow log reports twenty-seven)",
+    "baseline_note": "BASELINE_MANIFEST_v1523.json is generated from the Git blobs of the code commit, not from a working tree: 187 entries (165 siman/** + 22 HANDOFF/production_workflows/**)",
+    "code_commit": "1fe6da91fb78",
+    "baseline_commit": "5919d4f8649c",
+    "reload_handshake_commit": "14a8e8fad5fd",
+    "manifest_regen_commit": "2e0a524d3ca1",
+    "ci_wait_fix_commit": "20a8a2c2ca3e",
+    "head_commit": "e7379b105c4df6c767125b899815c796e0b394aa",
+    "baseline_manifest": "HANDOFF/BASELINE_MANIFEST_v1523.json (187 entries: 165 siman/** + 22 HANDOFF/production_workflows/**)",
+    "ci_run": "53165336325",
+    "ci_result": "success (job 164634968511, steps 1-13 all success, 2027-01-01T16:22:49Z -> 16:24:07Z; run 2027-01-01T16:22:46Z -> 16:24:08Z)",
+    "ci_artifact": "Siman-Handoff-v1.5.23-Windows-CI (793,744 bytes, artifact id 18411432809)",
+    "ci_checks": [
+      "PASS: 187 exact Git blobs; development tree 70728fc9359e...; manifest BASELINE_MANIFEST_v1523.json",
+      "PASS: version 1.5.23 consistent across core.js, manifest.json, search.html and SimanSetup.cs",
+      "27 Node regression suites PASS (the workflow log reports twenty-seven)",
+      "Windows EXE compile, first install, in-place upgrade, user file preservation and repeated update",
+      "Chrome for Testing lifecycle step PASS",
+      "R16: first-install automatic registration in a fresh Chrome profile PASS (AUTO REGISTER: confirmed, extension ID aoiihfkacidmiggdebbfmbehnjodlian, profile root Google\\Chrome for Testing\\User Data)",
+      "candidate-only artifact, no publication from CI"
+    ]
+  },
+  "release_v1523": {
+    "version": "1.5.23",
+    "tag": "siman-v1.5.23",
+    "release_id": 506663361,
+    "url": "https://github.com/sangkukzoa-ctrl/Siman/releases/tag/siman-v1.5.23",
+    "title": "심안(心眼) / Siman v1.5.23 — 최초 설치 자동 등록, 설치 관리자가 브라우저 연결까지",
+    "prerelease": false,
+    "draft": false,
+    "tag_target": "e7379b105c4df6c767125b899815c796e0b394aa",
+    "build_commit": "e7379b105c4df6c767125b899815c796e0b394aa",
+    "code_commit": "1fe6da91fb78",
+    "ci_run": "53165336325",
+    "ci_result": "success (job 164634968511, steps 1-13 all success, 2027-01-01T16:22:49Z -> 16:24:07Z; run 2027-01-01T16:22:46Z -> 16:24:08Z)",
+    "ci_artifact": "Siman-Handoff-v1.5.23-Windows-CI (793,744 bytes, artifact id 18411432809)",
+    "published_at": "2027-01-01T16:28:35Z",
+    "assets": {
+      "SimanSetup.exe": {
+        "id": 984698938,
+        "bytes": 215040,
+        "sha256": "eec9c90e13546f29e0cd10ed536fc511ed539fa1886d6f2da8e1148b596d7486"
+      },
+      "Siman-Windows.zip": {
+        "id": 984699009,
+        "bytes": 192250,
+        "sha256": "675fa03cf57a1ef68db14ada0033c1cefb5c679520aa99f5d014c375fa3d2097"
+      },
+      "Siman_SOURCE.zip": {
+        "id": 984699133,
+        "bytes": 317728,
+        "sha256": "13e4b0a0853a0150b93c882c005877ff8f2b1e3dae66c51c19bf7b21e762cf4a"
+      },
+      "Siman_WEBSTORE.zip": {
+        "id": 984699212,
+        "bytes": 130520,
+        "sha256": "d87c59597c3b1f1d0fefc1e24e9428f621624921beeb9653d79bcde262d61664"
+      },
+      "SHA256SUMS-LATEST.txt": {
+        "id": 984699282,
+        "bytes": 333,
+        "sha256": "602c97b55a57786d51503e8e217076fbe7cca10c0ea5e96ee167e13c68055475"
+      },
+      "BETA_RELEASE_NOTES.md": {
+        "id": 984699319,
+        "bytes": 5080,
+        "sha256": "b5d736d46c5d530fd4e0d99006ab72222e5227f52808f3feb8d20218ee1b8edf"
+      }
+    },
+    "fixed_beta_pointer": "moved to v1.5.23: the six v1.5.22 assets were deleted and the six v1.5.23 assets uploaded one pair at a time (every delete returned 204, every upload 201), title changed to '심안(心眼) / Siman — 고정 다운로드 (v1.5.23)', tag and target_commitish main unchanged",
+    "fixed_beta_release_id": 480049103,
+    "fixed_beta_asset_ids": {
+      "SimanSetup.exe": 984711175,
+      "Siman-Windows.zip": 984711391,
+      "Siman_SOURCE.zip": 984711512,
+      "Siman_WEBSTORE.zip": 984711620,
+      "SHA256SUMS-LATEST.txt": 984711763,
+      "BETA_RELEASE_NOTES.md": 984711905
+    },
+    "deleted_v1522_fixed_asset_ids": [
+      953727903,
+      953727961,
+      953728011,
+      953728087,
+      953728158,
+      953728209
+    ],
+    "sha256sums_format": "four lines, 64 hex + two spaces + filename + newline; 333 bytes, the same length as the v1.5.22 file",
+    "blog_note": "the Naver post points at the fixed siman-beta URLs, so the post body needs no edit; the fixed URLs now serve v1.5.23 bytes",
     "auto_update_channel": "none; SimanSetup.cs has no network update check, so publishing does not push to existing users",
     "main_untouched": "Siman made no commit to main."
   }
