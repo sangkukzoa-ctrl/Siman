@@ -327,14 +327,21 @@ jobs:
           $ErrorActionPreference='Stop'
           $exe=(Resolve-Path 'dist/SimanSetup.exe').Path
           $app=[IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA '2bornot\Siman\app'))
-          $root=Join-Path $env:LOCALAPPDATA 'Google/Chrome/User Data'
+          # Chrome for Testing keeps its own profile root. The installer scans both roots, so
+          # the verification must look in both as well.
+          $roots=@(
+            (Join-Path $env:LOCALAPPDATA 'Google/Chrome/User Data'),
+            (Join-Path $env:LOCALAPPDATA 'Google/Chrome for Testing/User Data')
+          )
           $log=Join-Path $env:LOCALAPPDATA '2bornot/Siman/setup.log'
           $chrome=$env:CHROME_FOR_TESTING
           if(!(Test-Path $chrome)){throw "Chrome for Testing binary missing: $chrome"}
           Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Milliseconds 800
-          if(Test-Path $root){Remove-Item $root -Recurse -Force}
-          New-Item -ItemType Directory $root -Force | Out-Null
+          foreach($root in $roots){
+            if(Test-Path $root){Remove-Item $root -Recurse -Force}
+            New-Item -ItemType Directory $root -Force | Out-Null
+          }
           $reg='HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe'
           New-Item $reg -Force | Out-Null
           Set-Item -Path $reg -Value $chrome
@@ -348,22 +355,38 @@ jobs:
           if(Test-Path $log){Get-Content $log -Tail 25 | Write-Host}
           if($register.ExitCode -ne 0){throw "Automatic first-install registration failed: $($register.ExitCode)"}
           if(!(Select-String -LiteralPath $log -Pattern 'AUTO REGISTER: confirmed' -Quiet)){throw 'Installer did not log a confirmed automatic registration'}
+          # Chrome flushes preferences lazily, so poll every candidate profile root instead of
+          # reading once; the browser the installer opened stays alive until the check is done.
           $found=$null
-          foreach($source in @('Secure Preferences','Preferences')){
-            $candidate=Join-Path (Join-Path $root 'Default') $source
-            if(!(Test-Path $candidate)){continue}
-            try{
-              $json=Get-Content $candidate -Raw -Encoding UTF8 | ConvertFrom-Json
-              $match=@($json.extensions.settings.PSObject.Properties | Where-Object {
-                $_.Value.path -and ([IO.Path]::GetFullPath([string]$_.Value.path).TrimEnd('\') -ieq $app.TrimEnd('\'))
-              })
-              if($match.Count){$found=$match[0];break}
-            }catch{}
+          $foundRoot=''
+          for($attempt=0;$attempt -lt 60 -and !$found;$attempt++){
+            Start-Sleep -Milliseconds 500
+            foreach($root in $roots){
+              foreach($source in @('Secure Preferences','Preferences')){
+                $candidate=Join-Path (Join-Path $root 'Default') $source
+                if(!(Test-Path $candidate)){continue}
+                try{
+                  $json=Get-Content $candidate -Raw -Encoding UTF8 | ConvertFrom-Json
+                  $hits=@($json.extensions.settings.PSObject.Properties | Where-Object {
+                    $_.Value.path -and ([IO.Path]::GetFullPath([string]$_.Value.path).TrimEnd('\') -ieq $app.TrimEnd('\'))
+                  })
+                  if($hits.Count){$found=$hits[0];$foundRoot=$root;break}
+                }catch{}
+              }
+              if($found){break}
+            }
           }
-          if(!$found){throw 'Fresh Chrome profile has no Siman extension registered at the install path'}
+          if(!$found){
+            foreach($root in $roots){
+              Write-Host "PROFILE ROOT $root exists=$(Test-Path $root)"
+              Get-ChildItem -LiteralPath $root -Force -ErrorAction SilentlyContinue | Select-Object Name,Length | Format-Table | Out-String | Write-Host
+            }
+            Write-Host "Chrome process count $(@(Get-Process chrome -ErrorAction SilentlyContinue).Count)"
+            throw 'Fresh Chrome profile has no Siman extension registered at the install path'
+          }
           $sha=[Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::Unicode.GetBytes($app))
           $expectedId=-join ($sha[0..15] | ForEach-Object { [char](97 + [int][math]::Floor($_ / 16)); [char](97 + [int]($_ % 16)) })
-          Write-Host "AUTO REGISTERED: ID=$($found.Name) path-derived=$expectedId state=$($found.Value.state)"
+          Write-Host "AUTO REGISTERED: ID=$($found.Name) path-derived=$expectedId state=$($found.Value.state) root=$foundRoot"
           if($found.Name -ne $expectedId){Write-Host 'NOTE: browser-derived ID differs from the path-derived ID (informational)'}
           Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           Write-Host 'PASS: a fresh Chrome profile received the unpacked Siman extension without any user click'
