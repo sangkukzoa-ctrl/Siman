@@ -4,9 +4,9 @@
   "timezone": "Asia/Seoul",
   "project": "심안(心眼) / Siman",
   "publisher": "2bornot",
-  "requested_action": "Approved: v1.5.22 result sorting (newest-first default, oldest-first, relevance), sorting before the 100-result cap, storedAt fallback for a missing updated value, numeric timestamp parsing, and opening a conversation matched only by its title. No commit to main.",
-  "task_status": "v1523_released",
-  "next_task": "SIMAN-V1523-USER-VERIFY",
+  "requested_action": "Approved: defer the v1.5.23 real-device verification for now and continue with v1.5.24 user pain removal and improvements; the blog branch siman-blog/2026-12-28 was synced to the v1.5.23 manuscript and the full text was provided in chat. No commit to main.",
+  "task_status": "v1523_released_verify_deferred",
+  "next_task": "SIMAN-V1524-PAIN-REMOVAL",
   "approved_active_development_tasks": [],
   "normal_chat_only": true,
   "agent_allowed": false,
@@ -207,7 +207,8 @@
       "Chrome for Testing lifecycle step PASS",
       "R16: first-install automatic registration in a fresh Chrome profile PASS (AUTO REGISTER: confirmed, extension ID aoiihfkacidmiggdebbfmbehnjodlian, profile root Google\\Chrome for Testing\\User Data)",
       "candidate-only artifact, no publication from CI"
-    ]
+    ],
+    "user_verify_v1523": "deferred by the user on 2027-01-02; work continues on v1.5.24 pain removal and improvements without real-device verification for now"
   },
   "last_user_log": {
     "version": "1.5.12",
@@ -246,7 +247,7 @@
     }
   },
   "unresolved": [
-    "User-side real Chrome install of v1.5.23: confirm the installer registers the extension automatically on a first install (or falls back to the 4-step guide), the --register-browser return codes (0 success, 7 automatic registration failed, 4 wrong browser name), and that an existing registration is left alone so the update path is unchanged",
+    "DEFERRED (2027-01-02): User-side real Chrome install of v1.5.23: confirm the installer registers the extension automatically on a first install (or falls back to the 4-step guide), the --register-browser return codes (0 success, 7 automatic registration failed, 4 wrong browser name), and that an existing registration is left alone so the update path is unchanged",
     "The v1.5.21 build is content-reproducible but not byte-reproducible: two CI runs on adjacent commits differ only in ZIP entry timestamps and the PE TimeDateStamp (92 of 208,384 bytes in SimanSetup.exe). If byte-identical rebuilds are ever needed, the packaging step must pin timestamps",
     "Confirm on real archives that the ChatLLM 301-record freeze is gone and the account list now reports completion from the replay result rather than an estimate",
     "Confirm the completion badge no longer claims complete when stored originals are missing or partial",
@@ -275,10 +276,11 @@
     "session_4": "2026-12-13 onward, ChatLLM session: v1.5.20 collector completeness, repository split to sangkukzoa-ctrl/Siman, fixed-link repair and publication",
     "session_5": "2026-12-27 onward, ChatLLM session: v1.5.21 search-quality work, the measured harness, the discovery that the v1520 baseline was generated from a working tree rather than from Git blobs, the v1.5.21 publication, the fixed siman-beta pointer swap, and the measurement that explains why two CI runs differ",
     "session_6": "2026-12-27 later ChatLLM session: v1.5.22 result sorting (newest-first default, oldest-first, relevance), sorting before the result cap, storedAt fallback and numeric timestamp parsing, opening a conversation matched only by its title, the v1.5.22 release and the fixed siman-beta pointer swap",
-    "session_7": "2027-01-01 ChatLLM session: v1.5.23 first-install automatic registration (R16) — installer browser selection, automatic registration attempt with profile verification, --register-browser, Chrome for Testing profile discovery, the v1.5.23 release and the fixed siman-beta pointer swap"
+    "session_7": "2027-01-01 ChatLLM session: v1.5.23 first-install automatic registration (R16) — installer browser selection, automatic registration attempt with profile verification, --register-browser, Chrome for Testing profile discovery, the v1.5.23 release and the fixed siman-beta pointer swap",
+    "session_8": "2027-01-02 ChatLLM session: the blog branch siman-blog/2026-12-28 was synced to the v1.5.23 manuscript (commit ebdfe7e638e1, 13,815 bytes) and the full text was provided in chat; the user deferred the v1.5.23 real-device verification and approved moving to v1.5.24 pain removal and improvements."
   },
   "release_authorization": "GRANTED for siman-v1.5.16 as a full (non-prerelease) release and for overwriting the fixed siman-beta pointer assets; re-affirmed for siman-v1.5.22 as a full release with the fixed siman-beta pointer overwritten. Production main remains untouched. Re-affirmed for siman-v1.5.23 as a full release with the fixed siman-beta pointer overwritten. Production main remains untouched.",
-  "next_action": "User-side real Chrome check of v1.5.23 (first-install automatic registration in a fresh profile, --register-browser return codes, existing-user update path unchanged), then the remaining unresolved items. No further code change is approved.",
+  "next_action": "v1.5.24 pain removal: the user deferred the v1.5.23 real-device verification and approved continuing with user pain removal and improvements. The specific task is pending selection from development_v1524.candidates; no code change is approved until one is chosen.",
   "development_v1514": {
     "version": "1.5.14",
     "installer_revision": 12,
@@ -1242,5 +1244,52 @@
     "blog_note": "the Naver post points at the fixed siman-beta URLs, so the post body needs no edit; the fixed URLs now serve v1.5.23 bytes",
     "auto_update_channel": "none; SimanSetup.cs has no network update check, so publishing does not push to existing users",
     "main_untouched": "Siman made no commit to main."
+  },
+  "next_task_note": "The v1.5.24 pain-removal track is approved; the specific task is pending user selection from development_v1524.candidates. No code change is approved until an item is chosen.",
+  "blog_sync_v1523": {
+    "branch": "siman-blog/2026-12-28",
+    "commit": "ebdfe7e638e128ef906f336057ee2bde4be7646d",
+    "parent": "58573ce8868ea3fef95a9c9f3c9736ee7359eba5",
+    "committed_at": "2027-01-01T16:44:28Z",
+    "message": "docs(blog): v1.5.23 최초 설치 자동 등록 안내와 [v1.5.23] 변경사항 반영",
+    "file": "siman/development/BLOG_UPDATE_COPY.txt",
+    "blob": "9cef5ecb3ec9",
+    "bytes_before": 11831,
+    "bytes_after": 13815,
+    "lines_before": 109,
+    "lines_after": 117,
+    "diff": "+10 -2",
+    "changes": [
+      "최초 설치 안내 2·3단계를 v1.5.23 자동 등록과 폴백 설명으로 교체",
+      "[v1.5.23] 변경사항 7줄 추가"
+    ],
+    "unchanged": "나머지 절과 기존 [v1.5.22]·[v1.5.21]·[v1.5.20] 항목은 그대로",
+    "blog_files_compared": 9,
+    "blog_files_identical_except_this_one": true,
+    "full_text_provided_in_chat": true,
+    "links": [
+      "https://github.com/sangkukzoa-ctrl/Siman/blob/siman-blog/2026-12-28/siman/development/BLOG_UPDATE_COPY.txt",
+      "https://raw.githubusercontent.com/sangkukzoa-ctrl/Siman/ebdfe7e638e128ef906f336057ee2bde4be7646d/siman/development/BLOG_UPDATE_COPY.txt"
+    ]
+  },
+  "development_v1524": {
+    "version": "1.5.24",
+    "status": "planned; task pending selection",
+    "track": "user pain removal and improvements without real-device verification for now",
+    "approved_on": "2027-01-02",
+    "branch": null,
+    "task_selected": false,
+    "candidates": [
+      "ChatGPT 429 backoff and the residual pending items from the 2026-11-13 log",
+      "Result cap 100 not shown in the UI",
+      "exactOnly default behaviour",
+      "Claude 503 retry in the user account",
+      "Grok authenticated account and all providers incremental/complete coverage",
+      "Exact-message-position navigation while keeping the existing title/body/context/copy UX",
+      "Tab-independent collection design (only if subsequently approved)",
+      "Byte-reproducible builds (pin ZIP entry timestamps and the PE TimeDateStamp)",
+      "Chrome Web Store / Edge Add-ons listing and Authenticode code signing"
+    ],
+    "next_step": "When the user picks one item, register that item as the v1.5.24 task with scope, acceptance criteria and a dated branch siman-v1524/2027-01-02; main stays untouched."
   }
 }
