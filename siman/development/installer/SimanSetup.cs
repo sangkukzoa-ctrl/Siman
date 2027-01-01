@@ -20,8 +20,8 @@ namespace SimanSetup
 {
     internal static class Program
     {
-        public const string AppVersion = "1.5.22";
-        public const string InstallerRevision = "15";
+        public const string AppVersion = "1.5.23";
+        public const string InstallerRevision = "16";
         public static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "2bornot", "Siman");
         public static readonly string Target = Path.Combine(Root, "app");
         public static readonly string LogPath = Path.Combine(Root, "setup.log");
@@ -42,6 +42,13 @@ namespace SimanSetup
                     }
                     if (args[0] == "--apply-browser") { return ApplyBrowserUpdates().Failed == 0 ? 0 : 5; }
                     if (args[0] == "--scan-browser") { return DiscoverBrowserExtensions().Count > 0 ? 0 : 6; }
+                    if (args[0] == "--register-browser") {
+                        if (args.Length < 2) return 4;
+                        string wanted = args[1].Trim().ToLowerInvariant();
+                        if (wanted != "chrome" && wanted != "msedge") return 4;
+                        if (String.IsNullOrEmpty(InstalledVersion())) InstallCore();
+                        return TryAutoRegister(wanted) ? 0 : 7;
+                    }
                     if (args[0] == "--show-path") { return Directory.Exists(Target) ? 0 : 3; }
                 }
                 catch (Exception e) { Log("CLI ERROR: " + e.ToString()); return 2; }
@@ -299,13 +306,14 @@ namespace SimanSetup
         // stable extension ID in its read-only Preferences snapshot. We inspect only
         // known Chrome/Edge profiles and match the EXACT Siman installation path.
         // Never edit Preferences, Secure Preferences, Extension State or the archive.
-        internal static List<ExtensionProfile> DiscoverBrowserExtensions()
+        internal static List<ExtensionProfile> DiscoverBrowserExtensions(bool quiet = false)
         {
             var found = new List<ExtensionProfile>();
             string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string[] binaries = { "chrome", "msedge" };
+            string[] binaries = { "chrome", "chrome", "msedge" };
             string[] dataDirs = {
                 Path.Combine(local, @"Google\Chrome\User Data"),
+                Path.Combine(local, @"Google\Chrome for Testing\User Data"),
                 Path.Combine(local, @"Microsoft\Edge\User Data")
             };
             string expected = Path.GetFullPath(Target).TrimEnd(Path.DirectorySeparatorChar);
@@ -358,7 +366,7 @@ namespace SimanSetup
                                  BrowserState = Convert.ToString(At(ext, "state")),
                                  DisableReasons = Convert.ToString(At(ext, "disable_reasons"))
                             });
-                            Log("BROWSER FOUND: " + binaries[b] + "/" + name +
+                            if (!quiet) Log("BROWSER FOUND: " + binaries[b] + "/" + name +
                                 " extension ID ending " + item.Key.Substring(28) +
                                  " state=" + Convert.ToString(At(ext, "state")) +
                                  " disabled=" + Convert.ToString(At(ext, "disable_reasons")));
@@ -777,8 +785,8 @@ namespace SimanSetup
             {
                 // Explicit window flag prevents Chrome from treating an unsupported external
                 // internal URL as a generic browser startup request.
-                Process.Start(new ProcessStartInfo(file, "--new-window \"" + uri + "\"") { UseShellExecute = true });
-                for (int i = 0; i < 12 && !IsBrowserForeground(browser); i++) Thread.Sleep(180);
+                Process.Start(new ProcessStartInfo(file, "--no-first-run --no-default-browser-check --force-renderer-accessibility --new-window \"" + uri + "\"") { UseShellExecute = true });
+                for (int i = 0; i < 30 && !IsBrowserForeground(browser); i++) Thread.Sleep(180);
                 if (!IsBrowserForeground(browser))
                 {
                     // When Chrome opens in the background, move focus only to its own browser
@@ -817,6 +825,263 @@ namespace SimanSetup
                 try { Clipboard.SetText(uri); } catch { }
                 return false;
             }
+        }
+
+        // R16: a first installation has no registered extension yet. Instead of asking the
+        // user to click through chrome://extensions, drive the same page through UI Automation:
+        // turn on Developer mode, press "Load unpacked", type the install path into the folder
+        // dialog and confirm. The browser profile is then read back to prove the extension exists.
+        internal static string PreferredBrowser()
+        {
+            bool chrome = !String.IsNullOrEmpty(FindBrowser("chrome"));
+            bool edge = !String.IsNullOrEmpty(FindBrowser("msedge"));
+            string chosen = "";
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice"))
+                {
+                    string prog = key == null ? "" : Convert.ToString(key.GetValue("ProgId"));
+                    if (!String.IsNullOrEmpty(prog))
+                    {
+                        if (prog.IndexOf("Chrome", StringComparison.OrdinalIgnoreCase) >= 0) chosen = "chrome";
+                        else if (prog.IndexOf("Edge", StringComparison.OrdinalIgnoreCase) >= 0) chosen = "msedge";
+                    }
+                }
+            }
+            catch { }
+            if (chosen == "chrome" && chrome) return "chrome";
+            if (chosen == "msedge" && edge) return "msedge";
+            if (chrome && !edge) return "chrome";
+            if (edge && !chrome) return "msedge";
+            return chosen;
+        }
+
+        static bool FocusBrowserWindow(string browser)
+        {
+            if (IsBrowserForeground(browser)) return true;
+            try
+            {
+                Process[] processes = Process.GetProcessesByName(browser);
+                for (int i = processes.Length - 1; i >= 0; i--)
+                {
+                    if (processes[i].MainWindowHandle == IntPtr.Zero) continue;
+                    SetForegroundWindow(processes[i].MainWindowHandle);
+                    Thread.Sleep(160);
+                    if (IsBrowserForeground(browser)) return true;
+                }
+            }
+            catch { }
+            return IsBrowserForeground(browser);
+        }
+
+        static AutomationElement ForegroundBrowserElement(string browser)
+        {
+            if (!IsBrowserForeground(browser)) return null;
+            try { return AutomationElement.FromHandle(GetForegroundWindow()); }
+            catch { return null; }
+        }
+
+        static AutomationElement FindAnyByName(AutomationElement root, string[] names, ControlType type)
+        {
+            if (root == null) return null;
+            try
+            {
+                AutomationElementCollection all = root.FindAll(TreeScope.Descendants,
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, type));
+                for (int i = 0; i < all.Count; i++)
+                {
+                    AutomationElement item = all[i];
+                    string label = (item.Current.Name ?? "").Trim().ToLowerInvariant();
+                    if (label.Length == 0) continue;
+                    for (int n = 0; n < names.Length; n++)
+                        if (label == names[n] || label.StartsWith(names[n])) return item;
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        static bool ActivateControl(AutomationElement element)
+        {
+            if (element == null) return false;
+            try
+            {
+                object raw;
+                if (element.TryGetCurrentPattern(TogglePattern.Pattern, out raw))
+                {
+                    TogglePattern toggle = (TogglePattern)raw;
+                    if (toggle.Current.ToggleState != ToggleState.On) toggle.Toggle();
+                    return true;
+                }
+                if (element.TryGetCurrentPattern(InvokePattern.Pattern, out raw))
+                {
+                    ((InvokePattern)raw).Invoke();
+                    return true;
+                }
+                if (element.TryGetCurrentPattern(SelectionItemPattern.Pattern, out raw))
+                {
+                    ((SelectionItemPattern)raw).Select();
+                    return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        static bool ClickNamedControl(AutomationElement root, string[] names, ControlType type)
+        {
+            AutomationElement target = FindAnyByName(root, names, type);
+            if (target == null) return false;
+            return ActivateControl(target);
+        }
+
+        static AutomationElement FindFolderDialog(string browser)
+        {
+            try
+            {
+                AutomationElementCollection windows = AutomationElement.RootElement.FindAll(
+                    TreeScope.Children,
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Window));
+                for (int i = 0; i < windows.Count; i++)
+                {
+                    AutomationElement window = windows[i];
+                    try
+                    {
+                        int pid = window.Current.ProcessId;
+                        if (pid == 0) continue;
+                        if (!String.Equals(Process.GetProcessById(pid).ProcessName, browser, StringComparison.OrdinalIgnoreCase)) continue;
+                        AutomationElementCollection buttons = window.FindAll(TreeScope.Descendants,
+                            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button));
+                        for (int b = 0; b < buttons.Count; b++)
+                        {
+                            string name = (buttons[b].Current.Name ?? "").Trim().ToLowerInvariant();
+                            if (name == "select folder" || name == "folder select" || name == "폴더 선택" || name == "선택")
+                                return window;
+                        }
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        static bool FillFolderDialog(AutomationElement dialog, string folder)
+        {
+            if (dialog == null) return false;
+            try
+            {
+                AutomationElementCollection edits = dialog.FindAll(TreeScope.Descendants,
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Edit));
+                AutomationElement chosen = null;
+                for (int i = 0; i < edits.Count; i++)
+                {
+                    string name = (edits[i].Current.Name ?? "").Trim().ToLowerInvariant();
+                    if (name == "folder:" || name == "폴더:" || name == "folder" || name == "폴더") { chosen = edits[i]; break; }
+                }
+                if (chosen == null)
+                {
+                    for (int i = 0; i < edits.Count; i++)
+                    {
+                        object probe;
+                        if (!edits[i].TryGetCurrentPattern(ValuePattern.Pattern, out probe)) continue;
+                        if (((ValuePattern)probe).Current.IsReadOnly) continue;
+                        chosen = edits[i]; break;
+                    }
+                }
+                if (chosen == null) return false;
+                object raw;
+                if (!chosen.TryGetCurrentPattern(ValuePattern.Pattern, out raw)) return false;
+                ValuePattern pattern = (ValuePattern)raw;
+                if (pattern.Current.IsReadOnly) return false;
+                chosen.SetFocus();
+                pattern.SetValue(folder);
+                Thread.Sleep(220);
+                return true;
+            }
+            catch { return false; }
+        }
+
+        internal static bool TryAutoRegister(string browser)
+        {
+            if (browser != "chrome" && browser != "msedge") return false;
+            if (!Directory.Exists(Target) || !File.Exists(Path.Combine(Target, "manifest.json"))) return false;
+            string scheme = browser == "msedge" ? "edge" : "chrome";
+            Log("AUTO REGISTER: start for " + browser + " target=" + Target);
+            if (!OpenBrowser(browser, scheme + "://extensions/"))
+            {
+                Log("AUTO REGISTER: browser window unavailable");
+                return false;
+            }
+            bool developerMode = false;
+            bool loadPressed = false;
+            bool dialogFilled = false;
+            bool confirmed = false;
+            try
+            {
+                for (int attempt = 0; attempt < 40; attempt++)
+                {
+                    Thread.Sleep(350);
+                    AutomationElement window = ForegroundBrowserElement(browser);
+                    if (window == null) continue;
+                    if (!developerMode)
+                    {
+                        AutomationElement toggle = FindAnyByName(window, new[] { "developer mode", "개발자 모드" }, ControlType.Button);
+                        if (toggle != null)
+                        {
+                            object raw;
+                            try
+                            {
+                                if (toggle.TryGetCurrentPattern(TogglePattern.Pattern, out raw))
+                                {
+                                    TogglePattern state = (TogglePattern)raw;
+                                    if (state.Current.ToggleState != ToggleState.On) { state.Toggle(); Thread.Sleep(700); }
+                                    developerMode = true;
+                                    Log("AUTO REGISTER: developer mode enabled");
+                                }
+                            }
+                            catch { }
+                        }
+                    }
+                    if (developerMode && !loadPressed)
+                    {
+                        AutomationElement load = FindAnyByName(window, new[] { "load unpacked", "압축해제된 확장 프로그램을 로드", "압축 해제된 확장 프로그램을 로드" }, ControlType.Button);
+                        if (load != null && ActivateControl(load))
+                        {
+                            loadPressed = true;
+                            Log("AUTO REGISTER: load unpacked pressed");
+                            Thread.Sleep(900);
+                        }
+                    }
+                    if (loadPressed && !dialogFilled)
+                    {
+                        AutomationElement dialog = FindFolderDialog(browser);
+                        if (dialog != null && FillFolderDialog(dialog, Target))
+                        {
+                            Thread.Sleep(500);
+                            if (ClickNamedControl(dialog, new[] { "select folder", "folder select", "폴더 선택", "선택" }, ControlType.Button))
+                            {
+                                dialogFilled = true;
+                                Log("AUTO REGISTER: folder dialog confirmed");
+                                Thread.Sleep(900);
+                            }
+                        }
+                    }
+                    if (dialogFilled && DiscoverBrowserExtensions(true).Count > 0) { confirmed = true; break; }
+                }
+            }
+            catch (Exception e) { Log("AUTO REGISTER: " + e.GetType().Name + " " + e.Message); }
+            if (!confirmed)
+            {
+                for (int wait = 0; wait < 20 && !confirmed; wait++)
+                {
+                    Thread.Sleep(500);
+                    if (DiscoverBrowserExtensions(true).Count > 0) confirmed = true;
+                }
+            }
+            Log("AUTO REGISTER: " + (confirmed ? "confirmed" : "not confirmed") + " for " + browser +
+                " (developer=" + developerMode + ", load=" + loadPressed + ", dialog=" + dialogFilled + ")");
+            return confirmed;
         }
 
         static string FindBrowser(string name)
@@ -903,8 +1168,8 @@ namespace SimanSetup
             p2.Controls.Add(status);
 
             Panel p3 = Card(body, 173);
-            Title(p3, "03   신규 설치일 때만 브라우저 등록", 16);
-            Desc(p3, "이미 등록된 Chrome·Edge 확장프로그램은 그대로 사용하세요.\n최초 설치일 때만 개발자 모드 → 압축해제된 확장프로그램 로드.", 45, 53);
+            Title(p3, "03   최초 설치 시 브라우저 자동 등록", 16);
+            Desc(p3, "최초 설치에서는 기본 브라우저에 자동 등록을 시도합니다.\n자동 등록이 되지 않을 때만 아래 버튼으로 직접 연결하세요.", 45, 53);
             chromeBtn = Btn(p3, "Chrome 등록하기", 99, 164, true);
             edgeBtn = Btn(p3, "Edge 등록하기", 99, 160, false); edgeBtn.Left = 184;
             chromeBtn.Click += delegate { Register("chrome", "chrome://extensions"); };
@@ -976,15 +1241,41 @@ namespace SimanSetup
                 }
                 else status.Text = "파일 설치 완료 · 브라우저 최초 등록 안내";
                 status.ForeColor = Color.FromArgb(25, 123, 74);
+                string autoNote = "";
                 if (applied.Found == 0)
+                {
+                    string preferred = Program.PreferredBrowser();
+                    if (preferred.Length > 0)
+                    {
+                        status.Text = "브라우저에 심안 최초 등록 중...";
+                        Application.DoEvents();
+                        if (Program.TryAutoRegister(preferred))
+                        {
+                            autoNote = preferred == "msedge" ? "Edge" : "Chrome";
+                            status.Text = (wasInstalledAtStart ? "설치 파일 갱신 완료" : "최초 설치 완료") +
+                                " ✓ · " + autoNote + " 자동 등록";
+                        }
+                    }
+                }
+                if (applied.Found == 0 && autoNote.Length == 0)
                     status.Text = (wasInstalledAtStart ? "설치 파일 갱신 완료" : "최초 설치 완료") +
                         " ✓  (v" + Program.AppVersion + ")";
                 pathText.Text = path;
-                if (applied.Found == 0)
+                if (applied.Found == 0 && autoNote.Length == 0)
                 {
                     MessageBox.Show(this,
                         "심안 파일 설치가 완료됐습니다.\n\n아래의 Chrome 또는 Edge 등록 버튼으로 최초 한 번만 연결하세요.\n이후 새 설치 관리자는 이 경로를 자동으로 덮어씁니다.",
                         "심안 - 최초 설치 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else if (applied.Found == 0 && automatic)
+                {
+                    var autoTimer = new System.Windows.Forms.Timer();
+                    autoTimer.Interval = 1800;
+                    autoTimer.Tick += delegate {
+                        autoTimer.Stop(); autoTimer.Dispose();
+                        Close();
+                    };
+                    autoTimer.Start();
                 }
                 else if (applied.Failed > 0)
                 {
@@ -1034,6 +1325,14 @@ namespace SimanSetup
         void Register(string browser, string address)
         {
             if (!ready) return;
+            status.Text = "브라우저에 심안 등록 중...";
+            Application.DoEvents();
+            if (Program.TryAutoRegister(browser))
+            {
+                status.ForeColor = Color.FromArgb(25, 123, 74);
+                status.Text = "브라우저 자동 등록 완료 ✓ · " + (browser == "msedge" ? "Edge" : "Chrome");
+                return;
+            }
             if (!CopyPath()) return;
             bool launched = Program.OpenBrowser(browser, address);
             if (!launched) { MessageBox.Show(this, "브라우저는 실행됐지만 확장프로그램 관리 페이지로 자동 이동하지 못했습니다.\n\n브라우저 주소창에 Ctrl+V → Enter를 눌러 관리 화면을 연 다음, 설치 관리자에서 ‘폴더 주소 복사’를 다시 눌러 주세요.", "심안 - 브라우저 등록", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
